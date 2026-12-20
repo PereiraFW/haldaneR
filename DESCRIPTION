@@ -1,0 +1,33 @@
+Package: haldaneR
+Type: Package
+Title: haldaneR: An R Package for Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents
+Version: 0.1.0
+Authors@R: c(
+    person(
+      "Felipe Walter Pereira",
+      email = "felip3walter@gmail.com",
+      role = c("aut", "cre")
+    )
+  )
+Description: More about what it does (maybe more than one line).
+    Continuation lines should be indented.
+License: GPL (>= 3)
+Encoding: UTF-8
+LazyData: true
+Imports:
+    dbscan,
+    ellipse,
+    ggplot2,
+    graphics,
+    grDevices,
+    Matrix,
+    MASS,
+    stats,
+    terra,
+    tools,
+    utils
+Config/roxygen2/version: 8.1.2
+Suggests: 
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr

@@ -1,0 +1,8 @@
+^renv$
+^renv\.lock$
+^.*\.Rproj$
+^\.Rproj\.user$
+^Scripts$
+^data-raw$
+^doc$
+^Meta$

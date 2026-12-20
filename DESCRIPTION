@@ -31,3 +31,5 @@ Suggests:
     knitr,
     rmarkdown
 VignetteBuilder: knitr
+URL: https://github.com/PereiraFW/haldaneR
+BugReports: https://github.com/PereiraFW/haldaneR/issues

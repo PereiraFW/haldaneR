@@ -8,3 +8,8 @@ inst/doc
 .httr-oauth
 .DS_Store
 .quarto
+data-raw/climate/
+Results/
+Figures/
+Scripts
+Scripts/

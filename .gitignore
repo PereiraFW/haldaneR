@@ -13,7 +13,6 @@ Results/
 Figures/
 Scripts
 Scripts/
-docs
 00_setting_up.R
 01_pkgdown.R
 02_run_example_local.R

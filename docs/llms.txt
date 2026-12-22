@@ -1,0 +1,144 @@
+# haldaneR
+
+## Overview
+
+`haldaneR` is named in honor of J. B. S. Haldane (1892–1964), a
+remarkable British geneticist with a lasting legacy in evolutionary
+biology who is credited as a co-founder of population genetics.
+**Haldanes (*H*)** is also the unit used to express the rates of
+evolutionary change required for a population to persist under new,
+unfavorable environmental conditions.
+
+`haldaneR` offers a toolkit for developing spatially explicit,
+population-level models of rapid evolutionary adaptation under
+moving-optima scenarios. Starting from ecological niche modeling (ENM)
+outputs—continuous and binary suitability layers for each species and
+climate scenario—the workflow focuses on the **trailing edge** of
+species’ distributions (regions predicted to become unsuitable in the
+future) to evaluate evolutionary rescue potential.
+
+Specifically, the package provides functions to:
+
+- Validate, aggregate, and convert present (`T0`) and future (`T1`)
+  environmental variables, continuous suitability and binary suitability
+  rasters, and optional species occurrence records into standardized
+  `data.frame` object(s)
+  ([`data_rescue()`](https://pereirafw.github.io/haldaneR/reference/data_rescue.md));
+- Compare present (`T0`) and future (`T1`) binary species geographic
+  range predictions, classify cells into range **loss** (i.e., trailing
+  edge), **gain** (i.e., leading edge), and **stable** areas, and
+  compute the area (km²) and percentage of each class relative to the
+  baseline (`T0`) range
+  ([`trailing_edge()`](https://pereirafw.github.io/haldaneR/reference/trailing_edge.md));
+- Estimate univariate and multivariate stabilizing selection fitness
+  landscapes
+  ([`uni_fit_landscape()`](https://pereirafw.github.io/haldaneR/reference/uni_fit_landscape.md),
+  [`multi_fit_landscape()`](https://pereirafw.github.io/haldaneR/reference/multi_fit_landscape.md));
+- Run spatially explicit evolutionary rescue simulations calculating
+  required rates (*H*), maximum sustainable evolutionary rates (MSER),
+  and rescue potential (`MSER > H`) under both independent-trait
+  (univariate) and correlated-trait (multivariate) frameworks
+  ([`run_univar_rescue()`](https://pereirafw.github.io/haldaneR/reference/run_univar_rescue.md),
+  [`run_multivar_rescue()`](https://pereirafw.github.io/haldaneR/reference/run_multivar_rescue.md));
+- Summarize, map, and compare results across multiple climate scenarios
+  ([`summ_univar_rescue()`](https://pereirafw.github.io/haldaneR/reference/summ_univar_rescue.md),
+  [`summ_multivar_rescue()`](https://pereirafw.github.io/haldaneR/reference/summ_multivar_rescue.md),
+  [`plot_univar_rescue()`](https://pereirafw.github.io/haldaneR/reference/plot_univar_rescue.md),
+  [`plot_multivar_rescue()`](https://pereirafw.github.io/haldaneR/reference/plot_multivar_rescue.md),
+  [`compare_scenarios()`](https://pereirafw.github.io/haldaneR/reference/compare_scenarios.md)).
+
+Key evolutionary and demographic parameters—including heritability
+($`h^2`$), the adaptive landscape ($`\omega^2`$ / $`\mathbf{\Omega}`$),
+$`F_{ST}`$, population growth rate ($`\lambda`$), and phenotypic
+plasticity—are user-defined and should be chosen cautiously based on
+available knowledge for the focal taxon and system.
+
+## Installation
+
+You can install the development version of `haldaneR` from GitHub with:
+
+``` r
+if (!requireNamespace("devtools", quietly = TRUE)) {
+  install.packages("devtools")
+}
+devtools::install_github("PereiraFW/haldaneR")
+```
+
+To build the worked example vignette during installation:
+
+``` r
+devtools::install_github("PereiraFW/haldaneR", build_vignettes = TRUE)
+```
+
+## Vignette and documentation
+
+For a complete, step-by-step walkthrough of all functionalities, please
+check the [haldaneR website](https://pereirafw.github.io/haldaneR/)
+under the *Articles* menu. If installing from GitHub, set
+build_vignettes = TRUE to include the vignettes.
+
+To open each vignette in your own R session, use:
+
+``` r
+
+# Data preparation and first steps
+vignette("data_prep", package = "haldaneR")
+
+# Run univariate (independent) evolutionary rescue
+vignette("univariate_rescue", package = "haldaneR")
+
+# Run multivariate evolutionary rescue (considering trait correlation)
+vignette("multivariate_rescue", package = "haldaneR")
+```
+
+## Note on AI use
+
+Functions were first developed by the first author, after which we used
+AI LLM tools (Gemini Pro) to improve code quality, efficiency, and
+documentation. Specifically, Gemini Pro was used for grammatical
+corrections and to refine coding and implementation strategies. All code
+and documentation were carefully checked and tested by the authors.
+
+# Package index
+
+## All functions
+
+- [`compare_scenarios()`](https://pereirafw.github.io/haldaneR/reference/compare_scenarios.md)
+  : Compare Evolutionary Rescue Results Across Multiple Scenarios
+- [`data_rescue()`](https://pereirafw.github.io/haldaneR/reference/data_rescue.md)
+  : Prepare Spatial Data for Evolutionary Rescue Simulations
+- [`multi_fit_landscape()`](https://pereirafw.github.io/haldaneR/reference/multi_fit_landscape.md)
+  : Estimate multivariate adaptive landscape covariance matrix (Omega),
+  considering correlations between/among environmentally associated
+  traits
+- [`plot_multivar_rescue()`](https://pereirafw.github.io/haldaneR/reference/plot_multivar_rescue.md)
+  : Plot Multivariate Evolutionary Rescue in Environmental and
+  Geographic Space
+- [`plot_univar_rescue()`](https://pereirafw.github.io/haldaneR/reference/plot_univar_rescue.md)
+  : Plot Univariate Evolutionary Rescue Overlap in Environmental and
+  Geographic Space
+- [`run_multivar_rescue()`](https://pereirafw.github.io/haldaneR/reference/run_multivar_rescue.md)
+  : Run spatially explicit multivariate evolutionary rescue simulations
+- [`run_univar_rescue()`](https://pereirafw.github.io/haldaneR/reference/run_univar_rescue.md)
+  : Run spatially explicit univariate evolutionary rescue simulations
+- [`summ_multivar_rescue()`](https://pereirafw.github.io/haldaneR/reference/summ_multivar_rescue.md)
+  : Summarize and Map Multivariate Evolutionary Rescue Outputs
+- [`summ_univar_rescue()`](https://pereirafw.github.io/haldaneR/reference/summ_univar_rescue.md)
+  : Summarize and Map Univariate Evolutionary Rescue Outputs
+- [`trailing_edge()`](https://pereirafw.github.io/haldaneR/reference/trailing_edge.md)
+  : Identify Trailing Edge and Range Changes Between Two Time Periods
+- [`uni_fit_landscape()`](https://pereirafw.github.io/haldaneR/reference/uni_fit_landscape.md)
+  : Estimate adaptive landscape width (omega2) for one or more
+  independent environmentally associated traits (or, ignoring
+  correlation between/among them)
+
+# Articles
+
+### Core workflow
+
+- [1. Data preparation and trailing
+  edge](https://pereirafw.github.io/haldaneR/articles/data_prep.md):
+- [2. Univariate evolutionary
+  rescue](https://pereirafw.github.io/haldaneR/articles/univariate_rescue.md):
+- [3. Multivariate evolutionary
+  rescue](https://pereirafw.github.io/haldaneR/articles/multivariate_rescue.md):

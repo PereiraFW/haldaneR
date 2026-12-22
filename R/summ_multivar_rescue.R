@@ -154,12 +154,21 @@ summ_multivar_rescue <- function(rescue_res, data_rescue, template_rast,
     }
 
     if (plot) {
-      terra::plot(r_total, main = paste0("Multivariate Trailing Rescue Prob", t_lbl))
-      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE)
+      old_par <- graphics::par(no.readonly = TRUE)
+      on.exit(graphics::par(old_par), add = TRUE)
 
-      terra::plot(r_bin, main = paste0("Multivariate Trailing Rescue Binary", t_lbl))
-      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE)
+      graphics::par(mfrow = c(1, 3), mar = c(3, 3, 2.5, 4))
+
+      terra::plot(r_total, main = paste0("Rescue Prob. Mean", t_lbl))
+      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+
+      terra::plot(r_sd, main = paste0("Rescue Prob. SD", t_lbl))
+      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+
+      terra::plot(r_bin, main = paste0("Binary Rescue", t_lbl))
+      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
     }
+
 
     if (write_files) {
       terra::writeRaster(r_resc,      file.path(sc_dir, sprintf("MSERp_multidim_mean%s.tif", sfx)),    overwrite = TRUE)

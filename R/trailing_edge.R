@@ -2,7 +2,7 @@
 #'
 #' Compares present (`T0`) and future (`T1`) binary species geographic range rasters to
 #' classify cells into range **loss** (trailing edge), **gain** (leading edge),
-#' and **stable** habitat, and computes the area (km²) and percentage of each
+#' and **stable** areas, and computes the area (km²) and percentage of each
 #' class relative to the baseline (`T0`) range.
 #'
 #' Supports either a single `T1` scenario (`SpatRaster`) or multiple `T1`
@@ -13,10 +13,12 @@
 #'   binary range (`1` = suitable, `0` = unsuitable) for `T0`.
 #' @param binary_T1 Either a single `terra::SpatRaster` or a named `list` of
 #'   `terra::SpatRaster` objects representing future binary range(s) for `T1`.
-#' @param save_rasters Logical; if `TRUE`, writes `changes` and `trailing_edge`
-#'   GeoTIFF rasters to `out_dir`. Default is `FALSE`.
+#' @param boundaries Optional `terra::SpatVector` polygon boundary for geographic
+#'   context.
 #' @param plot_rasters Logical; if `TRUE`, plots the range change and trailing
 #'   edge rasters side by side. Default is `TRUE`.
+#' @param save_rasters Logical; if `TRUE`, writes `changes` and `trailing_edge`
+#'   GeoTIFF rasters to `out_dir`. Default is `FALSE`.
 #' @param out_dir Character path to the output directory. Required when
 #'   `save_rasters = TRUE`.
 #'
@@ -32,8 +34,12 @@
 #'   such results—one per scenario.
 #'
 #' @export
-trailing_edge <- function(binary_T0, binary_T1, save_rasters = FALSE,
-                          plot_rasters = TRUE, out_dir = NULL) {
+trailing_edge <- function(binary_T0,
+                          binary_T1,
+                          boundaries = NULL,
+                          plot_rasters = TRUE,
+                          save_rasters = FALSE,
+                          out_dir = NULL) {
 
   # 1. Input Validation
   if (missing(binary_T0)) {
@@ -134,10 +140,56 @@ trailing_edge <- function(binary_T0, binary_T1, save_rasters = FALSE,
     # Plot rasters if TRUE
     if (plot_rasters) {
       title_sfx <- if (is_multi_scenario) sprintf(" (%s)", sc) else ""
+
+      changes_map <- data.frame(
+        value = c(0, 1, 2, 3),
+        label = c("unsuitable", "loss", "gain", "stable"),
+        col   = c(
+          "#ffffff",
+          grDevices::adjustcolor("#ff7d00", alpha.f = 0.5),
+          grDevices::adjustcolor("#009E73", alpha.f = 0.5),
+          grDevices::adjustcolor("#d9d9d9", alpha.f = 0.5)
+        ),
+        stringsAsFactors = FALSE
+      )
+      present_ch <- sort(unique(terra::values(changes, na.rm = TRUE)[, 1]))
+      changes_sub <- changes_map[changes_map$value %in% present_ch, , drop = FALSE]
+
+      changes_fac <- terra::as.factor(changes)
+      levels(changes_fac) <- changes_sub[, c("value", "label")]
+
+      te_map <- data.frame(
+        value = c(0, 1),
+        label = c("other", "trailing edge"),
+        col   = c("#ffffff", grDevices::adjustcolor("#ff7d00", alpha.f = 0.5)),
+        stringsAsFactors = FALSE
+      )
+      present_te <- sort(unique(terra::values(trailingEdge, na.rm = TRUE)[, 1]))
+      te_sub <- te_map[te_map$value %in% present_te, , drop = FALSE]
+
+      te_fac <- terra::as.factor(trailingEdge)
+      levels(te_fac) <- te_sub[, c("value", "label")]
+
       graphics::par(mfrow = c(1, 2))
-      terra::plot(changes, main = paste0("Range Changes", title_sfx))
-      terra::plot(trailingEdge, main = paste0("Trailing Edge", title_sfx))
+      terra::plot(
+        changes_fac,
+        col  = changes_sub$col,
+        type = "classes",
+        plg  = list(x = "topleft", title = "", cex = 0.9),
+        main = paste0("Range Changes", title_sfx)
+      )
+      if (!is.null(boundaries)) terra::lines(boundaries, col = "black", lwd = 0.3)
+
+      terra::plot(
+        te_fac,
+        col  = te_sub$col,
+        type = "classes",
+        plg  = list(x = "topleft", title = "", cex = 0.9),
+        main = paste0("Trailing Edge", title_sfx)
+      )
+      if (!is.null(boundaries)) terra::lines(boundaries, col = "black", lwd = 0.3)
     }
+
 
     out_list[[sc]] <- list(
       summary              = areas_T1,

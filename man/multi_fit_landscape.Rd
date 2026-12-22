@@ -39,7 +39,7 @@ bandwidths (default: `2`).}
 
 \item{grid_n}{Integer grid resolution per axis for `MASS::kde2d()` (default: `200`).}
 
-\item{plot}{Logical; if `TRUE` (default), prints a 2D density ggplot for each
+\item{plot}{Logical; if `TRUE` (default), draws a 2D density plot for each
 variable pair.}
 
 \item{save_plot}{Logical; if `TRUE`, saves each pairwise 2D density plot as a
@@ -63,7 +63,7 @@ For a single scenario, returns a list containing `omega_matrix`,
 \description{
 Computes 1D adaptive landscape widths (\eqn{\omega^2}) for each variable in
 `var_name` and pairwise 2D kernel density surfaces (`MASS::kde2d`) for every
-unique pair of variables pooled across suitable habitat in `T0` and `T1`
+unique pair of variables pooled across suitable areas in `T0` and `T1`
 (`binary_T0 == 1 | binary_T1 == 1`), assembling the full \eqn{n \times n}
 adaptive landscape covariance matrices (`omega_matrix` and `omega_raw`).
 }

@@ -22,7 +22,8 @@
 #' @param out_file File path used when `save_plot = TRUE`.
 #' @param ell Optional ellipsoid object (or named list of ellipsoid objects
 #'   matching `names(data_rescue)`) containing `$cov_matrix`, `$centroid`, and
-#'   `$cl` to overlay on the 2D environmental space panel.
+#'   `$cl` to overlay on the 2D environmental space panel. Just make sense when
+#'   working with virtual species, as we really know how the ellipsoid is
 #'
 #' @returns Invisibly returns the cleaned environmental plotting `data.frame`
 #'   (single scenario) or a named `list` of `data.frame`s (multiple scenarios).

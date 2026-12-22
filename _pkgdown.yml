@@ -1,0 +1,15 @@
+url: https://pereirafw.github.io/haldaneR/
+template:
+  bootstrap: 5
+  light-switch: true
+  bslib:
+    bootswatch: flatly
+    pkgdown-nav-height: 100px
+
+articles:
+  - title: "Core workflow"
+    navbar: ~
+    contents:
+      - data_prep
+      - univariate_rescue
+      - multivariate_rescue

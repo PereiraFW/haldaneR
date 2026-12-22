@@ -3,7 +3,7 @@
 #'
 #' Computes the width of the adaptive landscape (\eqn{\omega^2}) for one or more
 #' environmental variables from kernel density estimates pooled across suitable
-#' habitat in `T0` and `T1` (`binary_T0 == 1 | binary_T1 == 1`), using either
+#' areas in `T0` and `T1` (`binary_T0 == 1 | binary_T1 == 1`), using either
 #' Full Width at Half Maximum (`"half-max"`) or Quarter Maximum (`"quarter-max"`).
 #'
 #' Supports either a single `data.frame` (one scenario) or a named `list` of

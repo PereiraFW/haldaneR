@@ -12,6 +12,7 @@ run_multivar_rescue(
   sd_source = c("binary_T0", "both"),
   occ_col = NULL,
   nsim = 1000,
+  spatial_autocorr = TRUE,
   rho = 0.9,
   neigh = 10,
   h2 = c(0.2, 0.4),
@@ -43,6 +44,12 @@ parameterized: currently supports `"binary_T0"`.}
 \item{occ_col}{Optional character string naming the occurrence column in `data_rescue`.}
 
 \item{nsim}{Integer number of Monte Carlo simulations (default: `1000`).}
+
+\item{spatial_autocorr}{Logical; if `TRUE` (default), generates spatially
+autocorrelated parameter fields by solving `A = I - rho * W` across the
+union of suitable cells. If `FALSE`, skips the spatial operator and samples
+parameter values independently across cells (`stats::runif()`), which is
+much faster for large rasters or quick tests.}
 
 \item{rho}{Spatial autoregressive coefficient (default: `0.9`).}
 
@@ -76,15 +83,22 @@ For a single scenario, returns a list with `summary`, `cell_stats`,
   of such lists—one per scenario.
 }
 \description{
-Computes multivariate critical rates of environmental change following
-Kopp & Matuszewski (2014) across two or more environmental dimensions.
-If ranges are specified for any active evolutionary/demographic parameter, the
-equations run following a Monte Carlo approach by randomly sampling spatially
-autocorrelated values within those ranges across `nsim` iterations. If all
-active parameters are defined as fixed scalars, the equations run
-deterministically just once (`nsim = 1`), skipping spatial field generation.
+Computes multivariate critical rates of environmental change across two or
+more environmental dimensions. If ranges are specified for any active
+evolutionary/demographic parameter, the equations run following a Monte Carlo
+approach by randomly sampling values within those ranges across `nsim`
+iterations (spatially autocorrelated when `spatial_autocorr = TRUE`, or
+independently when `spatial_autocorr = FALSE`). If all active parameters are
+defined as fixed scalars, the equations run deterministically just once
+(`nsim = 1`), skipping spatial field generation.
 }
 \details{
+When multiple scenarios are provided with at least one ranged parameter and
+`spatial_autocorr = TRUE`, the sparse spatial autocorrelation operator
+(`A = I - rho * W`) and the shared spatially correlated parameter fields
+(`h2`, `FST`, `b`, `k`, `g`) are solved **once** across the union of all
+suitable cells and reused across every scenario.
+
 Supports either a single scenario (`data.frame`) or multiple
 GCM/SSP/time-horizon scenarios (named `list` of `data.frame`s from
 `data_rescue()`).

@@ -7,7 +7,7 @@
 #' @param template_rast A single-layer `terra::SpatRaster` matching the spatial
 #'   grid of `data_rescue` (e.g., `suitability_T0` or `binary_T0`).
 #' @param var_name Character vector of variable names (e.g., `c("bio_1", "bio_12")`).
-#' @param boundary_vect Optional `terra::SpatVector` boundary for plotting
+#' @param boundaries Optional `terra::SpatVector` boundary for plotting
 #'   overlays (e.g., `M`).
 #' @param lambda Numeric scalar or 2-element range matching the `lambda` passed
 #'   to `run_univar_rescue()` (default: `c(1.1, 1.3)`).
@@ -33,7 +33,7 @@
 #'
 #' @export
 summ_univar_rescue <- function(rescue_res, data_rescue, template_rast, var_name,
-                               boundary_vect = NULL,
+                               boundaries = NULL,
                                lambda = c(1.1, 1.3),
                                use_plasticity = TRUE,
                                prob_thr = 0.95, diff_thr = 0.90,
@@ -168,15 +168,29 @@ summ_univar_rescue <- function(rescue_res, data_rescue, template_rast, var_name,
       )
 
       if (plot) {
-        main_p <- if (nzchar(t_lbl)) sprintf("Trailing Rescue Prob (%s - %s)", v, t_lbl) else sprintf("Trailing Rescue Prob (%s)", v)
-        main_b <- if (nzchar(t_lbl)) sprintf("Binary Rescue (%s - %s)", v, t_lbl) else sprintf("Binary Rescue (%s)", v)
+      old_par <- graphics::par(no.readonly = TRUE)
+      on.exit(graphics::par(old_par), add = TRUE)
+      graphics::par(mfrow = c(length(var_name), 3), mar = c(1.5, 2, 2.2, 3.5))
+    }
 
-        terra::plot(r_total, main = main_p)
-        if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE)
+    for (v in var_name) {
 
-        terra::plot(r_bin, main = main_b)
-        if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE)
+      if (plot) {
+        main_p  <- if (nzchar(t_lbl)) sprintf("Rescue Prob. Mean (%s - %s)", v, t_lbl) else sprintf("Rescue Prob. Mean (%s)", v)
+        main_sd <- if (nzchar(t_lbl)) sprintf("Rescue Prob. SD (%s - %s)",   v, t_lbl) else sprintf("Rescue Prob. SD (%s)",   v)
+        main_b  <- if (nzchar(t_lbl)) sprintf("Binary Rescue (%s - %s)",     v, t_lbl) else sprintf("Binary Rescue (%s)",     v)
+
+        terra::plot(r_total, main = main_p,  mar = c(1.5, 2, 2.2, 3.5))
+        if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+
+        terra::plot(r_sd,    main = main_sd, mar = c(1.5, 2, 2.2, 3.5))
+        if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+
+        terra::plot(r_bin,   main = main_b,  mar = c(1.5, 2, 2.2, 3.5))
+        if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
       }
+    }
+
 
       if (write_files) {
         terra::writeRaster(r_resc,  file.path(sc_dir, sprintf("MSERp%s_%s_mean.tif",      tag_suffix, v)), overwrite = TRUE)
@@ -193,9 +207,10 @@ summ_univar_rescue <- function(rescue_res, data_rescue, template_rast, var_name,
     rast_list[["binRescue_all"]] <- r_bin_all
 
     if (plot) {
+      graphics::par(mfrow = c(1, 1), mar = c(3, 3, 2.5, 4))
       main_all <- if (nzchar(t_lbl)) sprintf("Combined Rescue Across All Variables (%s)", t_lbl) else "Combined Rescue Across All Variables"
       terra::plot(r_bin_all, main = main_all)
-      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE)
+      if (!is.null(boundaries)) terra::plot(boundaries, add = TRUE)
     }
     if (write_files) {
       terra::writeRaster(r_bin_all, file.path(sc_dir, sprintf("binRescue_all%s.tif", tag_suffix)), overwrite = TRUE)

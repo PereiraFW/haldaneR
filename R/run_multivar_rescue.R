@@ -1,12 +1,19 @@
 #' Run spatially explicit multivariate evolutionary rescue simulations
 #'
-#' Computes multivariate critical rates of environmental change following
-#' Kopp & Matuszewski (2014) across two or more environmental dimensions.
-#' If ranges are specified for any active evolutionary/demographic parameter, the
-#' equations run following a Monte Carlo approach by randomly sampling spatially
-#' autocorrelated values within those ranges across `nsim` iterations. If all
-#' active parameters are defined as fixed scalars, the equations run
-#' deterministically just once (`nsim = 1`), skipping spatial field generation.
+#' Computes multivariate critical rates of environmental change across two or
+#' more environmental dimensions. If ranges are specified for any active
+#' evolutionary/demographic parameter, the equations run following a Monte Carlo
+#' approach by randomly sampling values within those ranges across `nsim`
+#' iterations (spatially autocorrelated when `spatial_autocorr = TRUE`, or
+#' independently when `spatial_autocorr = FALSE`). If all active parameters are
+#' defined as fixed scalars, the equations run deterministically just once
+#' (`nsim = 1`), skipping spatial field generation.
+#'
+#' When multiple scenarios are provided with at least one ranged parameter and
+#' `spatial_autocorr = TRUE`, the sparse spatial autocorrelation operator
+#' (`A = I - rho * W`) and the shared spatially correlated parameter fields
+#' (`h2`, `FST`, `b`, `k`, `g`) are solved **once** across the union of all
+#' suitable cells and reused across every scenario.
 #'
 #' Supports either a single scenario (`data.frame`) or multiple
 #' GCM/SSP/time-horizon scenarios (named `list` of `data.frame`s from
@@ -22,6 +29,11 @@
 #'   parameterized: currently supports `"binary_T0"`.
 #' @param occ_col Optional character string naming the occurrence column in `data_rescue`.
 #' @param nsim Integer number of Monte Carlo simulations (default: `1000`).
+#' @param spatial_autocorr Logical; if `TRUE` (default), generates spatially
+#'   autocorrelated parameter fields by solving `A = I - rho * W` across the
+#'   union of suitable cells. If `FALSE`, skips the spatial operator and samples
+#'   parameter values independently across cells (`stats::runif()`), which is
+#'   much faster for large rasters or quick tests.
 #' @param rho Spatial autoregressive coefficient (default: `0.9`).
 #' @param neigh Neighborhood search radius in coordinate units (default: `10`).
 #' @param h2 Heritability: scalar, 2-element range, or list per trait.
@@ -46,7 +58,9 @@ run_multivar_rescue <- function(data_rescue, var_name, landscape,
                                 use_scaled_omega = TRUE,
                                 sd_source = c("binary_T0", "both"),
                                 occ_col = NULL,
-                                nsim = 1000, rho = 0.9, neigh = 10,
+                                nsim = 1000,
+                                spatial_autocorr = TRUE,
+                                rho = 0.9, neigh = 10,
                                 h2 = c(0.2, 0.4),
                                 FST = c(0.1, 0.25),
                                 use_plasticity = TRUE,
@@ -154,35 +168,10 @@ run_multivar_rescue <- function(data_rescue, var_name, landscape,
   field_keys <- make_key(field_df)
   coordsF    <- as.matrix(field_df[, c("x", "y")])
 
-  # 3. Build & Solve Sparse Spatial Autocorrelation Fields ONLY if Any Parameter Varies
+  # 3. Build & Solve Parameter Fields ONLY if Any Parameter Varies
   solved_fields <- list()
 
   if (!all_params_fixed) {
-    if (verbose) {
-      message(
-        "Creating geographic structure among parameters...\n",
-        "*NOTE*: this step can take a while depending on the resolution of the rasters (population grain size) and the number of cells."
-      )
-    }
-
-    nn    <- dbscan::frNN(coordsF, eps = neigh, sort = FALSE)
-    i_idx <- rep(seq_len(field_size), lengths(nn$id))
-    j_idx <- unlist(nn$id, use.names = FALSE)
-    w_raw <- 1 / unlist(nn$dist, use.names = FALSE)
-
-    if (length(i_idx) > 0L) {
-      row_sums <- rowsum(w_raw, i_idx)[, 1]
-      w_std    <- w_raw / row_sums[as.character(i_idx)]
-      W <- Matrix::sparseMatrix(i = i_idx, j = j_idx, x = w_std,
-                                dims = c(field_size, field_size))
-    } else {
-      warning("No neighbor pairs found within 'neigh' radius; proceeding without spatial autocorrelation.",
-              call. = FALSE)
-      W <- Matrix::sparseMatrix(i = integer(0), j = integer(0), x = numeric(0),
-                                dims = c(field_size, field_size))
-    }
-    A <- Matrix::Diagonal(field_size) - rho * W
-
     solve_blocks <- list()
     block_ranges <- list()
 
@@ -215,20 +204,52 @@ run_multivar_rescue <- function(data_rescue, var_name, landscape,
     }
 
     if (length(solve_blocks) > 0L) {
-      B_all <- do.call(cbind, solve_blocks)
-      Z_all <- as.matrix(Matrix::solve(A, B_all))
-      rm(B_all, W, A)
+      if (spatial_autocorr) {
+        if (verbose) {
+          message(
+            "Creating geographic structure among parameters...\n",
+            "*NOTE*: this step can take a while depending on the resolution of the rasters (population grain size) and the number of cells."
+          )
+        }
 
-      keys <- names(solve_blocks)
-      for (idx in seq_along(keys)) {
-        ky      <- keys[idx]
-        c_start <- (idx - 1L) * nsim + 1L
-        c_end   <- idx * nsim
-        rng     <- block_ranges[[ky]]
-        solved_fields[[ky]] <- rescale_cols(Z_all[, c_start:c_end, drop = FALSE],
-                                            rng[1L], rng[2L])
+        nn    <- dbscan::frNN(coordsF, eps = neigh, sort = FALSE)
+        i_idx <- rep(seq_len(field_size), lengths(nn$id))
+        j_idx <- unlist(nn$id, use.names = FALSE)
+        w_raw <- 1 / unlist(nn$dist, use.names = FALSE)
+
+        if (length(i_idx) > 0L) {
+          row_sums <- rowsum(w_raw, i_idx)[, 1]
+          w_std    <- w_raw / row_sums[as.character(i_idx)]
+          W <- Matrix::sparseMatrix(i = i_idx, j = j_idx, x = w_std,
+                                    dims = c(field_size, field_size))
+        } else {
+          warning("No neighbor pairs found within 'neigh' radius; proceeding without spatial autocorrelation.",
+                  call. = FALSE)
+          W <- Matrix::sparseMatrix(i = integer(0), j = integer(0), x = numeric(0),
+                                    dims = c(field_size, field_size))
+        }
+        A <- Matrix::Diagonal(field_size) - rho * W
+
+        B_all <- do.call(cbind, solve_blocks)
+        Z_all <- as.matrix(Matrix::solve(A, B_all))
+        rm(B_all, W, A)
+
+        keys <- names(solve_blocks)
+        for (idx in seq_along(keys)) {
+          ky      <- keys[idx]
+          c_start <- (idx - 1L) * nsim + 1L
+          c_end   <- idx * nsim
+          rng     <- block_ranges[[ky]]
+          solved_fields[[ky]] <- rescale_cols(Z_all[, c_start:c_end, drop = FALSE],
+                                              rng[1L], rng[2L])
+        }
+        rm(Z_all)
+      } else {
+        if (verbose) {
+          message("Skipping spatial autocorrelation; sampling parameter values independently across cells.")
+        }
+        solved_fields <- solve_blocks
       }
-      rm(Z_all)
     }
   }
 

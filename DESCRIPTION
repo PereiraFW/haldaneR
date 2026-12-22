@@ -3,14 +3,20 @@ Type: Package
 Title: haldaneR: An R Package for Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents
 Version: 0.1.0
 Authors@R: c(
-    person(
-      "Felipe Walter Pereira",
-      email = "felip3walter@gmail.com",
-      role = c("aut", "cre")
-    )
+    person("Felipe Walter", "Pereira", , "felip3walter@gmail.com",
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-0888-8804")),
+    person("Marlon E.", "Cobos",
+           role = "aut",
+           comment = c(ORCID = "0000-0002-2611-1767")),
+    person("A. Townsend", "Peterson",
+           role = "aut",
+           comment = c(ORCID = "0000-0003-0243-2379")),
+    person("José Alexandre F.", "Diniz-Filho",
+           role = "aut",
+           comment = c(ORCID = "0000-0002-0967-9684"))
   )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
+Description: `haldaneR` offers a toolkit for developing spatially explicit, population-level models of rapid evolutionary adaptation under moving-optima scenarios. Starting from ecological niche modeling (ENM) outputs—continuous and binary suitability layers for each species and climate scenario—the workflow focuses on the **trailing edge** of species’ distributions (regions predicted to become unsuitable in the future) to evaluate evolutionary rescue potential.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
@@ -18,7 +24,6 @@ Depends: R (>= 3.5.0)
 Imports:
     dbscan,
     ellipse,
-    ggplot2,
     graphics,
     grDevices,
     Matrix,
@@ -32,5 +37,5 @@ Suggests:
     knitr,
     rmarkdown
 VignetteBuilder: knitr
-URL: https://github.com/PereiraFW/haldaneR
+URL: https://github.com/PereiraFW/haldaneR, https://pereirafw.github.io/haldaneR/
 BugReports: https://github.com/PereiraFW/haldaneR/issues

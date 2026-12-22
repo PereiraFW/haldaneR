@@ -1,0 +1,119 @@
+---
+title: "1. Data preparation and trailing edge"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{1. Data preparation and trailing edge}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5,
+  fig.align = "center"
+)
+```
+
+## Setup and loading example data
+
+haldaneR includes a virtual-species dataset for the Pampa/Uruguayan savanna ecoregion under baseline and future (MPI-ESM1-2-HR, SSP5-8.5, 2081–2100) climate conditions in inst/extdata/
+
+```{r setup}
+library(haldaneR)
+library(terra)
+
+ext_dir <- system.file("extdata", package = "haldaneR")
+
+bios            <- terra::rast(file.path(ext_dir, "bios.tif"))
+bios_585        <- terra::rast(file.path(ext_dir, "bios_585.tif"))
+pred_rast       <- terra::rast(file.path(ext_dir, "pred_rast.tif"))
+pred_585_rast   <- terra::rast(file.path(ext_dir, "pred_585_rast.tif"))
+binary_rast     <- terra::rast(file.path(ext_dir, "binary_rast.tif"))
+binary_rast_585 <- terra::rast(file.path(ext_dir, "binary_rast_585.tif"))
+pampa           <- terra::vect(file.path(ext_dir, "pampa.gpkg"))
+occ             <- utils::read.csv(file.path(ext_dir, "occ.csv"))
+
+```
+
+## Preview required inputs to run the whole workflow
+Before running data_rescue(), here is how the baseline and future ecological niche model outputs look across the accessible area (Pampa). Notice the contraction in suitable area between T0 and T1, which defines the trailing edge.
+
+IMPORTANT: Ensure that you use outputs from rigorously developed ecological niche models (ENMs), as subsequent analyses will depend on these models. Furthermore, the "trailing edge" should reflect areas where potential populations are presumed to currently exist. In other words, do not include areas of loss located too far from the species' known distribution, as it makes no sense to estimate the potential for evolutionary rescue in such regions.
+
+```{r enm-preview, fig.width = 8, fig.height = 7}
+
+old_par <- graphics::par(no.readonly = TRUE)
+graphics::par(mfrow = c(2, 2), mar = c(2.5, 2.5, 2.5, 3.5))
+
+terra::plot(pred_rast$suitability_trunc,
+            main = "Suitability (baseline)", axes = FALSE, box = TRUE)
+terra::plot(pampa, col = NA, border = "black", lwd = 0.4, add = TRUE)
+
+terra::plot(pred_585_rast$suitability_trunc,
+            main = "Suitability (2081-2100 SSP5-8.5)", axes = FALSE, box = TRUE)
+terra::plot(pampa, col = NA, border = "black", lwd = 0.4, add = TRUE)
+
+terra::plot(binary_rast,
+            col = c("#d9d9d9", "#15616d"),
+            main = "Potential Distribution (baseline)",
+            axes = FALSE, box = TRUE, legend = FALSE)
+terra::plot(pampa, col = NA, border = "black", lwd = 0.4, add = TRUE)
+
+terra::plot(binary_rast_585,
+            col = c("#d9d9d9", "#15616d"),
+            main = "Potential Distribution (2081-2100 SSP5-8.5)",
+            axes = FALSE, box = TRUE, legend = FALSE)
+terra::plot(pampa, col = NA, border = "black", lwd = 0.4, add = TRUE)
+
+graphics::par(old_par)
+
+```
+
+```{r espace-preview, echo = FALSE, eval = FALSE, out.width = "80%"}
+
+knitr::include_graphics("figures/Suitability_E-space_scenarios.png")
+
+```
+
+## Organize simulation inputs with data_rescue()
+
+Combine occurrence records, environmental layers (T0 and T1), and suitability outputs into the data frame expected by the downstream functions.
+
+```{r data-rescue}
+dr_res <- data_rescue(
+  occ            = occ,
+  x              = "x",
+  y              = "y",
+  species        = unique(occ$species),
+  var_T0         = bios,
+  var_T1         = bios_585,
+  suitability_T0 = pred_rast$suitability_trunc,
+  suitability_T1 = pred_585_rast$suitability_trunc,
+  binary_T0      = binary_rast,
+  binary_T1      = binary_rast_585,
+  write_file     = FALSE
+)
+
+head(dr_res)
+```
+
+## Identify the trailing edge with trailing_edge()
+Compare baseline (T0) and future (T1) binary geographic range maps to inspect areas of  stability, expansion (i.e., leading edge), and contraction (i.e., trailing edge)
+
+```{r trailing-edge}
+
+te_res <- trailing_edge(
+  binary_T0    = binary_rast,
+  binary_T1    = binary_rast_585,
+  boundaries = pampa,
+  save_rasters = FALSE
+)
+
+```
+
+## Saving outputs locally
+
+In your own projects, set write_file = TRUE in data_rescue() and save_rasters = TRUE in trailing_edge() with your desired output directory (e.g., out_dir = "Results/").

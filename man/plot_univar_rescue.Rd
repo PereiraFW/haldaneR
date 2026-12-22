@@ -53,7 +53,8 @@ PNG(s).}
 
 \item{ell}{Optional ellipsoid object (or named list of ellipsoid objects
 matching `names(data_rescue)`) containing `$cov_matrix`, `$centroid`, and
-`$cl` to overlay on the 2D environmental space panel.}
+`$cl` to overlay on the 2D environmental space panel. Just make sense when
+working with virtual species, as we really know how the ellipsoid is}
 }
 \value{
 Invisibly returns the cleaned environmental plotting `data.frame`

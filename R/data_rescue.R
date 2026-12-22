@@ -34,7 +34,9 @@
 #'   `terra::SpatRaster` objects matching the names of `var_T1`.
 #' @param res Optional numeric scalar (square cells) or 2-element vector
 #'   `c(xres, yres)` specifying a coarser target spatial resolution for
-#'   aggregation. Continuous layers (`var`, `suitability`) are aggregated with
+#'   aggregation, expressed in the **same units (CRS) as the input rasters**
+#'   (e.g., decimal degrees for lon/lat rasters, or meters for projected
+#'   rasters).Continuous layers (`var`, `suitability`) are aggregated with
 #'   `fun = "mean"`, and binary range maps (`binary`) with `fun = "max"`.
 #'   Throws an error if finer than the original raster resolution.
 #' @param write_file Logical; if `TRUE`, saves the output as an `.RDS` file

@@ -9,3 +9,10 @@
 ^README\.Rmd$
 ^Results$
 ^Figures$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.github$
+^00_setting_up\.R$
+^01_pkgdown\.R$
+^02_run_example_local\.R$

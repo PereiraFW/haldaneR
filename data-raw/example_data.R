@@ -166,6 +166,7 @@ set.seed(42)
 pred_585_plot$bio_1  <- pred_585_plot$bio_1  + runif(nrow(pred_585_plot), -0.05, 0.05)
 pred_585_plot$bio_12 <- pred_585_plot$bio_12 + runif(nrow(pred_585_plot), -0.05, 0.05)
 
+
 png("data-raw/figures/Suitability_E-space_scenarios.png",
     units = "in", width = 8, height = 12, res = 600)
 
@@ -230,6 +231,116 @@ writeRaster(pred_585_rast, "inst/extdata/pred_585_rast.tif", overwrite = TRUE)
 writeRaster(binary_rast_585, "inst/extdata/binary_rast_585.tif", overwrite = TRUE)
 
 # --------------------------------------------------------------------------- #
+# Future scenario: HadGEM3-GC31-LL SSP5-8.5 (2081-2100)
+# --------------------------------------------------------------------------- #
+
+HadGEM3_2100_SSP585 <- geodata::cmip6_world(
+  model = "HadGEM3-GC31-LL",
+  ssp   = "585",
+  time  = "2081-2100",
+  var   = "bioc",
+  res   = 5,
+  path  = "data-raw/climate"
+)
+
+bios_hadgem3_585 <- HadGEM3_2100_SSP585[[c(1, 12)]]
+names(bios_hadgem3_585) <- c("bio_1", "bio_12")
+
+# Crop and mask
+bios_hadgem3_585 <- crop(bios_hadgem3_585, pampa, mask = TRUE)
+plot(bios_hadgem3_585)
+writeRaster(bios_hadgem3_585, "inst/extdata/bios_hadgem3_585.tif", overwrite = TRUE)
+
+# Convert raster to data frame (retaining xy coordinates)
+bios_hadgem3_585_df <- as.data.frame(bios_hadgem3_585, xy = TRUE)
+write.csv(bios_hadgem3_585_df, "inst/extdata/bios_hadgem3_585_df.csv", row.names = FALSE)
+
+# Future predictions
+pred_hadgem3_585_df <- predict(ell, newdata = bios_hadgem3_585_df[, ell$var_names])
+
+pred_hadgem3_585_rast <- predict(
+  ell,
+  newdata = bios_hadgem3_585,
+  include_suitability = TRUE,
+  suitability_truncated = TRUE,
+  include_mahalanobis = TRUE,
+  mahalanobis_truncated = TRUE,
+  adjust_truncation_level = 0.99,
+  keep_data = TRUE
+)
+plot(pred_hadgem3_585_rast)
+
+# Jittered copy for E-space plotting to avoid rounding banding
+pred_hadgem3_585_plot <- pred_hadgem3_585_df
+set.seed(42)
+pred_hadgem3_585_plot$bio_1  <- pred_hadgem3_585_plot$bio_1  + runif(nrow(pred_hadgem3_585_plot), -0.05, 0.05)
+pred_hadgem3_585_plot$bio_12 <- pred_hadgem3_585_plot$bio_12 + runif(nrow(pred_hadgem3_585_plot), -0.05, 0.05)
+
+png("data-raw/figures/Suitability_E-space_HadGEM3_scenarios.png",
+    units = "in", width = 8, height = 12, res = 600)
+
+par(mfrow = c(2, 1))
+
+plot_ellipsoid(
+  ell,
+  prediction = pred_df,
+  col_layer  = "suitability",
+  col_ell    = "#15616d", lty = 6,
+  pal = hcl.colors(100, palette = "Viridis"),
+  lwd = 3, pch = 16, cex_bg = 1,
+  xlab = "Bio1 (Annual Mean Temperature)",
+  ylab = "Bio12 (Annual Precipitation)",
+  main = "Suitability in E-space (baseline)",
+  fixed_lims = list(xlim = c(14, 25), ylim = c(800, 2300))
+)
+
+plot_ellipsoid(
+  ell,
+  prediction = pred_hadgem3_585_plot,
+  col_layer  = "suitability",
+  col_ell    = "#15616d", lty = 6,
+  lwd = 3, pch = 16, cex_bg = 1,
+  xlab = "Bio1 (Annual Mean Temperature)",
+  ylab = "Bio12 (Annual Precipitation)",
+  main = "Suitability in E-space (HadGEM3 2081-2100 SSP585)",
+  fixed_lims = list(xlim = c(14, 25), ylim = c(800, 2300))
+)
+
+dev.off()
+
+# Binary suitability (future)
+binary_rast_hadgem3_585 <- (pred_hadgem3_585_rast$suitability_trunc > 0) * 1
+
+png("data-raw/figures/BinSuit_HadGEM3_scenarios.png",
+    units = "in", width = 8, height = 12, res = 600)
+
+par(mfrow = c(2, 1))
+
+terra::plot(
+  binary_rast,
+  axes = FALSE, box = TRUE,
+  col  = c("#d9d9d9", "#15616d"),
+  main = "Potential Distribution (baseline)"
+)
+
+terra::plot(
+  binary_rast_hadgem3_585,
+  axes = FALSE, box = TRUE,
+  col  = c("#d9d9d9", "#15616d"),
+  main = "Potential Distribution (HadGEM3 2081-2100 SSP5-8.5)"
+)
+
+dev.off()
+
+par(mfrow = c(1, 1))
+
+# Save future outputs
+write.csv(pred_hadgem3_585_df, "inst/extdata/pred_hadgem3_585_df.csv", row.names = FALSE)
+writeRaster(pred_hadgem3_585_rast, "inst/extdata/pred_hadgem3_585_rast.tif", overwrite = TRUE)
+writeRaster(binary_rast_hadgem3_585, "inst/extdata/binary_rast_hadgem3_585.tif", overwrite = TRUE)
+
+
+# --------------------------------------------------------------------------- #
 # Generate virtual occurrence data
 # --------------------------------------------------------------------------- #
 
@@ -286,9 +397,6 @@ terra::plot(pampa, col = NA, border = "#d4d4d4", add = TRUE)
 points(occ_geo[, c("x", "y")], pch = 21, col = "#f0f0f0", cex = 1.2)
 
 dev.off()
-
-# Restore original plotting parameters
-par(original_par)
 
 # Save geographic occurrence coordinates for the vignette example
 occ <- occ_geo[, c("x", "y")]

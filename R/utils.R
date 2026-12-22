@@ -122,3 +122,57 @@ rescale_cols <- function(mat, low, high) {
   span[span == 0] <- 1
   sweep(sweep(mat, 2, c_min, "-"), 2, (high - low) / span, "*") + low
 }
+
+
+# Helper for 1D omega^2 estimation (matches uni_fit_landscape logic)
+calc_1d_w2 <- function(vals, full_width = "half-max", grid_n = 1000) {
+  dens   <- stats::density(vals, n = grid_n)
+  x_grid <- dens$x
+  y_pred <- dens$y
+
+  max_idx <- which.max(y_pred)
+  y_max   <- y_pred[max_idx]
+  x_max   <- x_grid[max_idx]
+  y_thr   <- if (full_width == "quarter-max") y_max / 4 else y_max / 2
+
+  lside <- which(x_grid < x_max)
+  rside <- which(x_grid > x_max)
+
+  min_y_left  <- if (length(lside) > 0L) min(y_pred[lside]) else y_max
+  min_y_right <- if (length(rside) > 0L) min(y_pred[rside]) else y_max
+
+  left_crosses  <- length(lside) > 0L && !is.na(min_y_left)  && min_y_left <= y_thr
+  right_crosses <- length(rside) > 0L && !is.na(min_y_right) && min_y_right <= y_thr
+
+  x_l <- if (left_crosses)  x_grid[lside][which.min(abs(y_pred[lside] - y_thr))]  else min(x_grid)
+  x_r <- if (right_crosses) x_grid[rside][which.min(abs(y_pred[rside] - y_thr))] else max(x_grid)
+
+  x_opt       <- sum(x_grid * y_pred) / sum(y_pred)
+  sd_weighted <- sqrt(sum(y_pred * (x_grid - x_opt)^2) / sum(y_pred))
+
+  d_left_sd  <- abs(x_max - x_l) / sd_weighted
+  d_right_sd <- abs(x_r - x_max) / sd_weighted
+
+  if (left_crosses && right_crosses) {
+    d_sd  <- (d_left_sd + d_right_sd) / 2
+    w_val <- (sd_weighted * d_sd)^2
+  } else if (left_crosses && !right_crosses) {
+    d_sd  <- d_left_sd / 2
+    w_val <- ((sd_weighted * d_sd)^2) / 2
+  } else if (!left_crosses && right_crosses) {
+    d_sd  <- d_right_sd / 2
+    w_val <- ((sd_weighted * d_sd)^2) / 2
+  } else {
+    d_sd  <- NA_real_
+    w_val <- NA_real_
+  }
+
+  list(
+    fw          = x_r - x_l,
+    x_max       = x_max,
+    x_opt       = x_opt,
+    sd_weighted = sd_weighted,
+    d_sd        = d_sd,
+    w2          = w_val
+  )
+}

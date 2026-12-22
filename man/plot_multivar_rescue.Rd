@@ -41,7 +41,9 @@ Panel A.}
 
 \item{ell}{Optional ellipsoid object (or named list of ellipsoid objects
 matching `names(data_rescue)`) containing `$cov_matrix`, `$centroid`, and
-`$cl` (confidence level) to overlay an environmental niche ellipse in Panel A.}
+`$cl` (confidence level) to overlay an environmental niche ellipse in Panel A.
+Just make sense when working with virtual species, as we really know how
+the ellipsoid is}
 
 \item{jitter}{Logical; if `TRUE` (default), adds uniform jitter equal to half
 the minimum non-zero step size of each variable to remove rounding banding.}

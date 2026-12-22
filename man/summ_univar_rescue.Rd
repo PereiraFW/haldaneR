@@ -9,7 +9,7 @@ summ_univar_rescue(
   data_rescue,
   template_rast,
   var_name,
-  boundary_vect = NULL,
+  boundaries = NULL,
   lambda = c(1.1, 1.3),
   use_plasticity = TRUE,
   prob_thr = 0.95,
@@ -32,7 +32,7 @@ grid of `data_rescue` (e.g., `suitability_T0` or `binary_T0`).}
 
 \item{var_name}{Character vector of variable names (e.g., `c("bio_1", "bio_12")`).}
 
-\item{boundary_vect}{Optional `terra::SpatVector` boundary for plotting
+\item{boundaries}{Optional `terra::SpatVector` boundary for plotting
 overlays (e.g., `M`).}
 
 \item{lambda}{Numeric scalar or 2-element range matching the `lambda` passed

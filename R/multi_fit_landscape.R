@@ -1,62 +1,9 @@
-# Helper for 1D omega^2 estimation (matches uni_fit_landscape logic)
-calc_1d_w2 <- function(vals, full_width = "half-max", grid_n = 1000) {
-  dens   <- stats::density(vals, n = grid_n)
-  x_grid <- dens$x
-  y_pred <- dens$y
-
-  max_idx <- which.max(y_pred)
-  y_max   <- y_pred[max_idx]
-  x_max   <- x_grid[max_idx]
-  y_thr   <- if (full_width == "quarter-max") y_max / 4 else y_max / 2
-
-  lside <- which(x_grid < x_max)
-  rside <- which(x_grid > x_max)
-
-  min_y_left  <- if (length(lside) > 0L) min(y_pred[lside]) else y_max
-  min_y_right <- if (length(rside) > 0L) min(y_pred[rside]) else y_max
-
-  left_crosses  <- length(lside) > 0L && !is.na(min_y_left)  && min_y_left <= y_thr
-  right_crosses <- length(rside) > 0L && !is.na(min_y_right) && min_y_right <= y_thr
-
-  x_l <- if (left_crosses)  x_grid[lside][which.min(abs(y_pred[lside] - y_thr))]  else min(x_grid)
-  x_r <- if (right_crosses) x_grid[rside][which.min(abs(y_pred[rside] - y_thr))] else max(x_grid)
-
-  x_opt       <- sum(x_grid * y_pred) / sum(y_pred)
-  sd_weighted <- sqrt(sum(y_pred * (x_grid - x_opt)^2) / sum(y_pred))
-
-  d_left_sd  <- abs(x_max - x_l) / sd_weighted
-  d_right_sd <- abs(x_r - x_max) / sd_weighted
-
-  if (left_crosses && right_crosses) {
-    d_sd  <- (d_left_sd + d_right_sd) / 2
-    w_val <- (sd_weighted * d_sd)^2
-  } else if (left_crosses && !right_crosses) {
-    d_sd  <- d_left_sd / 2
-    w_val <- ((sd_weighted * d_sd)^2) / 2
-  } else if (!left_crosses && right_crosses) {
-    d_sd  <- d_right_sd / 2
-    w_val <- ((sd_weighted * d_sd)^2) / 2
-  } else {
-    d_sd  <- NA_real_
-    w_val <- NA_real_
-  }
-
-  list(
-    fw          = x_r - x_l,
-    x_max       = x_max,
-    x_opt       = x_opt,
-    sd_weighted = sd_weighted,
-    d_sd        = d_sd,
-    w2          = w_val
-  )
-}
-
 #' Estimate multivariate adaptive landscape covariance matrix (Omega),
 #' considering correlations between/among environmentally associated traits
 #'
 #' Computes 1D adaptive landscape widths (\eqn{\omega^2}) for each variable in
 #' `var_name` and pairwise 2D kernel density surfaces (`MASS::kde2d`) for every
-#' unique pair of variables pooled across suitable habitat in `T0` and `T1`
+#' unique pair of variables pooled across suitable areas in `T0` and `T1`
 #' (`binary_T0 == 1 | binary_T1 == 1`), assembling the full \eqn{n \times n}
 #' adaptive landscape covariance matrices (`omega_matrix` and `omega_raw`).
 #'
@@ -77,7 +24,7 @@ calc_1d_w2 <- function(vals, full_width = "half-max", grid_n = 1000) {
 #' @param h_fact Numeric multiplier applied to `MASS::bandwidth.nrd()` smoothing
 #'   bandwidths (default: `2`).
 #' @param grid_n Integer grid resolution per axis for `MASS::kde2d()` (default: `200`).
-#' @param plot Logical; if `TRUE` (default), prints a 2D density ggplot for each
+#' @param plot Logical; if `TRUE` (default), draws a 2D density plot for each
 #'   variable pair.
 #' @param save_plot Logical; if `TRUE`, saves each pairwise 2D density plot as a
 #'   600 DPI PNG inside `fig_dir`. Default is `FALSE`.
@@ -257,31 +204,76 @@ multi_fit_landscape <- function(data_rescue,
       )
 
       if (plot || save_plot) {
-        p <- ggplot2::ggplot(dens_df, ggplot2::aes(x = .data$var1, y = .data$var2)) +
-          ggplot2::geom_tile(ggplot2::aes(fill = .data$density)) +
-          ggplot2::scale_fill_viridis_c(option = "mako", name = "Density") +
-          ggplot2::geom_contour(ggplot2::aes(z = .data$density), breaks = z_thr,
-                                color = "#f0f0f0", linewidth = 1) +
-          ggplot2::annotate("point", x = x_peak, y = y_peak, color = "#f0f0f0",
-                            shape = 3, size = 4, stroke = 1.5) +
-          ggplot2::theme_bw() +
-          ggplot2::labs(
-            title    = sprintf("2D Adaptive Landscape (%s and %s)", v1, v2),
-            subtitle = sprintf("Contour highlights the 2D %s boundary [%s]", full_width, sc_label),
-            x        = v1,
-            y        = v2
+        draw_2d_landscape <- function() {
+          old_par <- graphics::par(no.readonly = TRUE)
+          on.exit(graphics::par(old_par), add = TRUE)
+
+          pal <- grDevices::hcl.colors(100, palette = "Mako")
+          z_rng <- range(dens2d$z, na.rm = TRUE)
+
+          # Layout: main heatmap on left, slim color legend bar on right
+          graphics::layout(matrix(c(1, 2), nrow = 1), widths = c(4.5, 0.6))
+
+          # Panel 1: 2D density surface + contour + peak cross
+          graphics::par(mar = c(4.5, 4.5, 3.8, 0.8))
+          graphics::image(
+            x    = dens2d$x,
+            y    = dens2d$y,
+            z    = dens2d$z,
+            col  = pal,
+            zlim = z_rng,
+            xlab = v1,
+            ylab = v2,
+            las  = 1
           )
+          graphics::contour(
+            x      = dens2d$x,
+            y      = dens2d$y,
+            z      = dens2d$z,
+            levels = z_thr,
+            col    = "#f0f0f0",
+            lwd    = 2,
+            drawlabels = FALSE,
+            add    = TRUE
+          )
+          graphics::points(x_peak, y_peak, pch = 3, col = "#f0f0f0", cex = 1.6, lwd = 2)
+          graphics::box()
+          graphics::mtext(
+            sprintf("2D Adaptive Landscape (%s and %s)", v1, v2),
+            side = 3, line = 1.8, adj = 0, font = 2, cex = 1.1
+          )
+          graphics::mtext(
+            sprintf("Contour highlights the 2D %s boundary", full_width),
+            side = 3, line = 0.5, adj = 0, cex = 0.85, col = "grey30"
+          )
+
+          # Panel 2: Color bar legend
+          graphics::par(mar = c(9, 0.3, 7.6, 3))
+          z_seq <- seq(z_rng[1L], z_rng[2L], length.out = length(pal))
+          graphics::image(
+            x    = 1,
+            y    = z_seq,
+            z    = matrix(z_seq, nrow = 1),
+            col  = pal,
+            axes = FALSE,
+            xlab = "",
+            ylab = ""
+          )
+          graphics::axis(4, las = 1, cex.axis = 0.8)
+          graphics::box()
+          graphics::mtext("Density", side = 3, line = 0.5, font = 2, cex = 0.8)
+        }
 
         if (save_plot) {
           grDevices::png(
             filename = file.path(fig_dir, sprintf("multi_adaptive_landscape_%s_%s%s.png", v1, v2, sfx)),
             units = "in", width = 10, height = 7, res = 600
           )
-          tryCatch(print(p), finally = grDevices::dev.off())
+          tryCatch(draw_2d_landscape(), finally = grDevices::dev.off())
         }
 
         if (plot) {
-          print(p)
+          draw_2d_landscape()
         }
       }
     }

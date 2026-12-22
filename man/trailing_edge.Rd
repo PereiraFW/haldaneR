@@ -7,8 +7,9 @@
 trailing_edge(
   binary_T0,
   binary_T1,
-  save_rasters = FALSE,
+  boundaries = NULL,
   plot_rasters = TRUE,
+  save_rasters = FALSE,
   out_dir = NULL
 )
 }
@@ -19,11 +20,14 @@ binary range (`1` = suitable, `0` = unsuitable) for `T0`.}
 \item{binary_T1}{Either a single `terra::SpatRaster` or a named `list` of
 `terra::SpatRaster` objects representing future binary range(s) for `T1`.}
 
-\item{save_rasters}{Logical; if `TRUE`, writes `changes` and `trailing_edge`
-GeoTIFF rasters to `out_dir`. Default is `FALSE`.}
+\item{boundaries}{Optional `terra::SpatVector` polygon boundary for geographic
+context.}
 
 \item{plot_rasters}{Logical; if `TRUE`, plots the range change and trailing
 edge rasters side by side. Default is `TRUE`.}
+
+\item{save_rasters}{Logical; if `TRUE`, writes `changes` and `trailing_edge`
+GeoTIFF rasters to `out_dir`. Default is `FALSE`.}
 
 \item{out_dir}{Character path to the output directory. Required when
 `save_rasters = TRUE`.}
@@ -43,7 +47,7 @@ If a single `binary_T1` is provided, returns a list containing:
 \description{
 Compares present (`T0`) and future (`T1`) binary species geographic range rasters to
 classify cells into range **loss** (trailing edge), **gain** (leading edge),
-and **stable** habitat, and computes the area (km²) and percentage of each
+and **stable** areas, and computes the area (km²) and percentage of each
 class relative to the baseline (`T0`) range.
 }
 \details{

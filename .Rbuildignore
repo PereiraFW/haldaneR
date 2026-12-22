@@ -16,3 +16,5 @@
 ^00_setting_up\.R$
 ^01_pkgdown\.R$
 ^02_run_example_local\.R$
+^data-raw/climate$
+^data-raw/WWF_ecor$

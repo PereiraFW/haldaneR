@@ -18,3 +18,4 @@ docs
 01_pkgdown.R
 02_run_example_local.R
 pkgdown/
+data-raw/WWF_ecor/

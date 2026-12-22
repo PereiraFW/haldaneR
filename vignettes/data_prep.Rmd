@@ -1,6 +1,10 @@
 ---
 title: "1. Data preparation and trailing edge"
 output: rmarkdown::html_vignette
+resource_files:
+  - figures/bios_Pampa.png
+  - figures/Lorem_ipsum_niche.png
+  - figures/Suitability_E-space_scenarios.png
 vignette: >
   %\VignetteIndexEntry{1. Data preparation and trailing edge}
   %\VignetteEngine{knitr::rmarkdown}

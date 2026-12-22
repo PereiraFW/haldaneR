@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# haldaneR
+# haldaneR: An R Package for Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents
 
 <!-- badges: start -->
 <!-- badges: end -->

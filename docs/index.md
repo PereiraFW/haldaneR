@@ -1,4 +1,4 @@
-# haldaneR
+# haldaneR: An R Package for Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents
 
 ## Overview
 

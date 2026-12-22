@@ -105,6 +105,7 @@ parameter fields (`h2`, `FST`, `b`, `k`, `g`) are solved **once** across
 the union of all suitable cells and reused across every scenario.
 
 ``` r
+
 mser_multivar_res <- run_multivar_rescue(
   data_rescue = dr_res,
   var_name    = c("bio_1", "bio_12"),
@@ -115,7 +116,7 @@ mser_multivar_res <- run_multivar_rescue(
   k           = c(0.45, 0.55),
   sd_source   = "binary_T0",
   seed        = 21
-))
+)
 ```
 
 ## Summarize simmulation results
@@ -128,7 +129,7 @@ post_multi <- summ_multivar_rescue(
   rescue_res    = mser_multivar_res,
   data_rescue   = dr_res,
   template_rast = bios[[1]],
-  boundary_vect = pampa,
+  boundaries = pampa,
   write_files   = FALSE,
   plot          = TRUE
 )

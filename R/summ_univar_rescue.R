@@ -181,13 +181,13 @@ summ_univar_rescue <- function(rescue_res, data_rescue, template_rast, var_name,
         main_b  <- if (nzchar(t_lbl)) sprintf("Binary Rescue (%s - %s)",     v, t_lbl) else sprintf("Binary Rescue (%s)",     v)
 
         terra::plot(r_total, main = main_p,  mar = c(1.5, 2, 2.2, 3.5))
-        if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+        if (!is.null(boundaries)) terra::plot(boundaries, add = TRUE, lwd = 0.4)
 
         terra::plot(r_sd,    main = main_sd, mar = c(1.5, 2, 2.2, 3.5))
-        if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+        if (!is.null(boundaries)) terra::plot(boundaries, add = TRUE, lwd = 0.4)
 
         terra::plot(r_bin,   main = main_b,  mar = c(1.5, 2, 2.2, 3.5))
-        if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+        if (!is.null(boundaries)) terra::plot(boundaries, add = TRUE, lwd = 0.4)
       }
     }
 

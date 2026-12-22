@@ -6,7 +6,7 @@
 #'   `run_multivar_rescue()`.
 #' @param template_rast A single-layer `terra::SpatRaster` matching the spatial
 #'   grid of `data_rescue` (e.g., `suitability_T0` or `binary_T0`).
-#' @param boundary_vect Optional `terra::SpatVector` boundary for plotting
+#' @param boundaries Optional `terra::SpatVector` boundary for plotting
 #'   overlays (e.g., `M`).
 #' @param lambda Numeric scalar or 2-element range matching the `lambda` passed
 #'   to `run_multivar_rescue()` (default: `c(1.1, 1.3)`), used to reconstruct
@@ -33,7 +33,7 @@
 #'
 #' @export
 summ_multivar_rescue <- function(rescue_res, data_rescue, template_rast,
-                                 boundary_vect = NULL,
+                                 boundaries = NULL,
                                  lambda = c(1.1, 1.3),
                                  use_plasticity = TRUE,
                                  prob_thr = 0.95, diff_thr = 0.90,
@@ -160,13 +160,13 @@ summ_multivar_rescue <- function(rescue_res, data_rescue, template_rast,
       graphics::par(mfrow = c(1, 3), mar = c(3, 3, 2.5, 4))
 
       terra::plot(r_total, main = paste0("Rescue Prob. Mean", t_lbl))
-      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+      if (!is.null(boundaries)) terra::plot(boundaries, add = TRUE, lwd = 0.4)
 
       terra::plot(r_sd, main = paste0("Rescue Prob. SD", t_lbl))
-      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+      if (!is.null(boundaries)) terra::plot(boundaries, add = TRUE, lwd = 0.4)
 
       terra::plot(r_bin, main = paste0("Binary Rescue", t_lbl))
-      if (!is.null(boundary_vect)) terra::plot(boundary_vect, add = TRUE, lwd = 0.4)
+      if (!is.null(boundaries)) terra::plot(boundaries, add = TRUE, lwd = 0.4)
     }
 
 

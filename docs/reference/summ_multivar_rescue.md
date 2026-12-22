@@ -9,7 +9,7 @@ summ_multivar_rescue(
   rescue_res,
   data_rescue,
   template_rast,
-  boundary_vect = NULL,
+  boundaries = NULL,
   lambda = c(1.1, 1.3),
   use_plasticity = TRUE,
   prob_thr = 0.95,
@@ -38,7 +38,7 @@ summ_multivar_rescue(
   A single-layer \`terra::SpatRaster\` matching the spatial grid of
   \`data_rescue\` (e.g., \`suitability_T0\` or \`binary_T0\`).
 
-- boundary_vect:
+- boundaries:
 
   Optional \`terra::SpatVector\` boundary for plotting overlays (e.g.,
   \`M\`).

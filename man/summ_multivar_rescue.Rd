@@ -8,7 +8,7 @@ summ_multivar_rescue(
   rescue_res,
   data_rescue,
   template_rast,
-  boundary_vect = NULL,
+  boundaries = NULL,
   lambda = c(1.1, 1.3),
   use_plasticity = TRUE,
   prob_thr = 0.95,
@@ -29,7 +29,7 @@ scenario or named `list` of scenario results).}
 \item{template_rast}{A single-layer `terra::SpatRaster` matching the spatial
 grid of `data_rescue` (e.g., `suitability_T0` or `binary_T0`).}
 
-\item{boundary_vect}{Optional `terra::SpatVector` boundary for plotting
+\item{boundaries}{Optional `terra::SpatVector` boundary for plotting
 overlays (e.g., `M`).}
 
 \item{lambda}{Numeric scalar or 2-element range matching the `lambda` passed

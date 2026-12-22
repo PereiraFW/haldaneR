@@ -10,7 +10,7 @@ inst/doc
 .quarto
 data-raw/climate/
 Results/
-Figures/
+/Figures/
 Scripts
 Scripts/
 00_setting_up.R

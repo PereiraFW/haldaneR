@@ -1,10 +1,72 @@
 # 1. Data preparation and trailing edge
 
+## Example data: a virtual species from the Uruguayan Savanna (Pampa)
+
+### Some context on the virtual species and example data
+
+Firstly, to define our virtual species, we choose the Uruguayan Savanna
+(or, Pampa) ecoregion as the study region. We assumed the whole
+Uruguayan Savanna as the accessible area (M, sensu (Soberon & Peterson,
+2005)) of the species, which is the geographic domain that the species
+could access by dispersal over its biogeographic history.
+
+Subsequently, for simplicity, we selected the annual mean precipitation
+(bio 1) and annual precipitation (bio 12) to represent the two most
+important dimensions of the species’ fundamental niche, linked to
+temperature and precipitation tolerances. These variables were obtained
+from [WorldClim v2.1](https://www.worldclim.org/data/bioclim.html) for
+the baseline scenario (1970–2000) at 5 arcminutes (around 8.3 x 8.3 km
+at the Equator) spatial resolution. Then, we defined the limits for
+temperature between 16 and 22 ºC, annual precipitation between 1200 and
+1600 mm, and a positive covariance of 30 between the two variables,
+which generated an ellipsoid, consistent with theoretical premises about
+the shape of simple fundamental niches (Soberón & Peterson, 2020).
+
+![Bio 1 and Bio 12 cropped and masked to the Uruguayan Savanna ecoregion
+(Pampa)](figures/bios_Pampa.png)
+
+Bio 1 and Bio 12 cropped and masked to the Uruguayan Savanna ecoregion
+(Pampa)
+
+![Fundamental niche ellipsoid of the virtual
+species](figures/Lorem_ipsum_niche.png)
+
+Fundamental niche ellipsoid of the virtual species
+
+Continuous values of suitability were obtained based on the Mahalanobis
+distance from the niche centroid in the environmental space using the
+multivariate normal (MVN) kernel. Suitability values were transferred to
+the geographic space in the baseline scenario, constrained to the
+Uruguayan Savanna, and the binary suitable area (i.e., potential
+distribution) was obtained after converting to 1 every value above 0.
+The same was applied for the future scenario, predicting suitability
+values based on the previously defined fundamental niche and converting
+them to binary suitable areas, which is assuming niche conservatism. For
+the future scenario, we choose the SSP5.85 scenario, a ‘pessimist’
+socioeconomic pathway of greenhouse gas emissions, for 2081–2100 time
+horizon. We used the MPI-ESM1-2-HR global circulation model (GCM), which
+was selected using [GCMeval](https://gcmeval.met.no/) as the one with
+the best performance for the study region. The layers were also obtained
+from [WorldClim v2.1](https://www.worldclim.org/data/bioclim.html) at
+the same 5 arcminutes resolution.
+
+![Suitability in environmental space (E) for the virtual species in
+baseline and future
+scenarios](figures/Suitability_E-space_scenarios.png)
+
+Suitability in environmental space (E) for the virtual species in
+baseline and future scenarios
+
+All the processes related to creating the virtual niche and making
+predictions were conducted using the [nicheR
+package](https://castanedam.github.io/nicheR/index.html)
+(Castaneda-Guzman et al., 2026) in R.
+
 ## Setup and loading example data
 
-haldaneR includes a virtual-species dataset for the Pampa/Uruguayan
-savanna ecoregion under baseline and future (MPI-ESM1-2-HR, SSP5-8.5,
-2081–2100) climate conditions in inst/extdata/
+Load the virtual-species dataset for the Pampa/Uruguayan savanna
+ecoregion under baseline and future (MPI-ESM1-2-HR, SSP5-8.5, 2081–2100)
+climate conditions in inst/extdata/
 
 ``` r
 library(haldaneR)
@@ -131,3 +193,15 @@ te_res <- trailing_edge(
 In your own projects, set write_file = TRUE in data_rescue() and
 save_rasters = TRUE in trailing_edge() with your desired output
 directory (e.g., out_dir = “Results/”).
+
+## References
+
+- Castaneda-Guzman, M., Hughes, C., Paansri, P., & Cobos, M. E. (2026).
+  nicheR: Ellipsoid-based virtual niches and visualization (R package
+  version 0.1.0). <https://github.com/castanedaM/nicheR>
+- Soberon, J., & Peterson, A. T. (2005). Interpretation of Models of
+  Fundamental Ecological Niches and Species’ Distributional Areas.
+  Biodiversity Informatics, 2(0). <https://doi.org/10.17161/bi.v2i0.4>
+- Soberón, J., & Peterson, A. T. (2020). What is the shape of the
+  fundamental Grinnellian niche? Theoretical Ecology, 13(1), 105–115.
+  <https://doi.org/10.1007/s12080-019-0432-5>

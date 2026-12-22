@@ -36,6 +36,8 @@
 <li><a class="dropdown-item" href="../articles/data_prep.html">1. Data preparation and trailing edge</a></li>
     <li><a class="dropdown-item" href="../articles/univariate_rescue.html">2. Univariate evolutionary rescue</a></li>
     <li><a class="dropdown-item" href="../articles/multivariate_rescue.html">3. Multivariate evolutionary rescue</a></li>
+    <li><a class="dropdown-item" href="../articles/coarser_resolutions.html">4. Coarser resolutions</a></li>
+    <li><a class="dropdown-item" href="../articles/compare_scenarios.html">5. Comparing multiple scenarios</a></li>
   </ul>
 </li>
       </ul>
@@ -171,13 +173,19 @@ reused across every scenario.</p>
 <span><span class="va">mser_univar_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_univar_rescue.html">run_univar_rescue</a></span><span class="op">(</span></span>
 <span>  data_rescue <span class="op">=</span> <span class="va">dr_res</span>,</span>
 <span>  var_name    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio_1"</span>, <span class="st">"bio_12"</span><span class="op">)</span>,</span>
-<span>  nsim        <span class="op">=</span> <span class="fl">200</span>,</span>
-<span>  landscape   <span class="op">=</span> <span class="va">fit_landscape</span>,</span>
-<span>  lambda      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
-<span>  FST         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.15</span><span class="op">)</span>,</span>
-<span>  k           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.45</span>, <span class="fl">0.55</span><span class="op">)</span>,</span>
-<span>  sd_source   <span class="op">=</span> <span class="st">"binary_T0"</span>,</span>
-<span>  seed        <span class="op">=</span> <span class="fl">21</span></span>
+<span>  nsim        <span class="op">=</span> <span class="fl">200</span>, <span class="co"># number of simulations (considering ranges of parameters)</span></span>
+<span>  spatial_autocorr <span class="op">=</span> <span class="cn">TRUE</span>, <span class="co"># generate parameter values with spatial autocorrelation</span></span>
+<span>  rho <span class="op">=</span> <span class="fl">0.5</span>, <span class="co"># strength of autocorrelation structure</span></span>
+<span>  neigh <span class="op">=</span> <span class="fl">10</span>, <span class="co"># number of neighboring cells</span></span>
+<span>  lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.5</span><span class="op">)</span>, <span class="co"># min and max intrinsic growth rates</span></span>
+<span>  h2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.4</span><span class="op">)</span>, <span class="co"># heritability of the trait (equal for each trait)</span></span>
+<span>  FST <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.15</span><span class="op">)</span>, <span class="co"># Fixation index (decreases population tolerances)</span></span>
+<span>  use_plasticity <span class="op">=</span> <span class="cn">TRUE</span>, <span class="co"># run equation considering phenotypic plasticity</span></span>
+<span>  b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.4</span><span class="op">)</span>, <span class="co"># linear reaction norm of phenotypic plasticity </span></span>
+<span>  k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.45</span>, <span class="fl">0.55</span><span class="op">)</span>, <span class="co"># cost of plasticity (moderate)</span></span>
+<span>  g <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">75</span><span class="op">)</span>, <span class="co"># number of generations (about one per year from 2020 to 2081-2100)</span></span>
+<span>  sd_source  <span class="op">=</span> <span class="st">"binary_T0"</span>, <span class="co"># phenotypic SDs are obtained from binary range in baseline</span></span>
+<span>  seed <span class="op">=</span> <span class="fl">21</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

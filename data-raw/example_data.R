@@ -15,6 +15,7 @@ original_par <- par(no.readonly = TRUE)
 bio <- worldclim_global(var = "bio", res = 5, path = "data-raw/climate")
 
 # Subset only bio 1 and bio 12
+bio <- rast(c("data-raw/climate/wc2.1_5m/wc2.1_5m_bio_1.tif", "data-raw/climate/wc2.1_5m/wc2.1_5m_bio_12.tif"))
 bios <- bio[[c("wc2.1_5m_bio_1", "wc2.1_5m_bio_12")]]
 
 # Load the Uruguayan savanna/Pampa ecoregion (WWF) shapefile
@@ -243,6 +244,8 @@ HadGEM3_2100_SSP585 <- geodata::cmip6_world(
   path  = "data-raw/climate"
 )
 
+HadGEM3_2100_SSP585 <- rast("data-raw/climate/climate/wc2.1_5m/wc2.1_5m_bioc_HadGEM3-GC31-LL_ssp585_2081-2100.tif")
+
 bios_hadgem3_585 <- HadGEM3_2100_SSP585[[c(1, 12)]]
 names(bios_hadgem3_585) <- c("bio_1", "bio_12")
 
@@ -339,6 +342,228 @@ write.csv(pred_hadgem3_585_df, "inst/extdata/pred_hadgem3_585_df.csv", row.names
 writeRaster(pred_hadgem3_585_rast, "inst/extdata/pred_hadgem3_585_rast.tif", overwrite = TRUE)
 writeRaster(binary_rast_hadgem3_585, "inst/extdata/binary_rast_hadgem3_585.tif", overwrite = TRUE)
 
+# --------------------------------------------------------------------------- #
+# Future scenario: MPI-ESM1-2-HR SSP2-4.5 (2081-2100)
+# --------------------------------------------------------------------------- #
+
+MPI_2100_SSP245 <- geodata::cmip6_world(
+  model = "MPI-ESM1-2-HR",
+  ssp   = "245",
+  time  = "2081-2100",
+  var   = "bioc",
+  res   = 5,
+  path  = "data-raw/climate"
+)
+
+bios_245 <- MPI_2100_SSP245[[c(1, 12)]]
+names(bios_245) <- c("bio_1", "bio_12")
+
+# Crop and mask
+bios_245 <- crop(bios_245, pampa, mask = TRUE)
+plot(bios_245)
+writeRaster(bios_245, "inst/extdata/bios_245.tif", overwrite = TRUE)
+
+# Convert raster to data frame (retaining xy coordinates)
+bios_245_df <- as.data.frame(bios_245, xy = TRUE)
+write.csv(bios_245_df, "inst/extdata/bios_245_df.csv", row.names = FALSE)
+
+# Future predictions
+pred_245_df <- predict(ell, newdata = bios_245_df[, ell$var_names])
+
+pred_245_rast <- predict(
+  ell,
+  newdata = bios_245,
+  include_suitability = TRUE,
+  suitability_truncated = TRUE,
+  include_mahalanobis = TRUE,
+  mahalanobis_truncated = TRUE,
+  adjust_truncation_level = 0.99,
+  keep_data = TRUE
+)
+plot(pred_245_rast)
+
+# Jittered copy for E-space plotting to avoid rounding banding
+pred_245_plot <- pred_245_df
+set.seed(42)
+pred_245_plot$bio_1  <- pred_245_plot$bio_1  + runif(nrow(pred_245_plot), -0.05, 0.05)
+pred_245_plot$bio_12 <- pred_245_plot$bio_12 + runif(nrow(pred_245_plot), -0.05, 0.05)
+
+png("data-raw/figures/Suitability_E-space_MPI_SSP245_scenarios.png",
+    units = "in", width = 8, height = 12, res = 600)
+
+par(mfrow = c(2, 1))
+
+plot_ellipsoid(
+  ell,
+  prediction = pred_df,
+  col_layer  = "suitability",
+  col_ell    = "#15616d", lty = 6,
+  pal = hcl.colors(100, palette = "Viridis"),
+  lwd = 3, pch = 16, cex_bg = 1,
+  xlab = "Bio1 (Annual Mean Temperature)",
+  ylab = "Bio12 (Annual Precipitation)",
+  main = "Suitability in E-space (baseline)",
+  fixed_lims = list(xlim = c(14, 25), ylim = c(800, 2300))
+)
+
+plot_ellipsoid(
+  ell,
+  prediction = pred_245_plot,
+  col_layer  = "suitability",
+  col_ell    = "#15616d", lty = 6,
+  lwd = 3, pch = 16, cex_bg = 1,
+  xlab = "Bio1 (Annual Mean Temperature)",
+  ylab = "Bio12 (Annual Precipitation)",
+  main = "Suitability in E-space (MPI-ESM1-2-HR 2081-2100 SSP2-4.5)",
+  fixed_lims = list(xlim = c(14, 25), ylim = c(800, 2300))
+)
+
+dev.off()
+
+# Binary suitability (future)
+binary_rast_245 <- (pred_245_rast$suitability_trunc > 0) * 1
+
+png("data-raw/figures/BinSuit_MPI_SSP245_scenarios.png",
+    units = "in", width = 8, height = 12, res = 600)
+
+par(mfrow = c(2, 1))
+
+terra::plot(
+  binary_rast,
+  axes = FALSE, box = TRUE,
+  col  = c("#d9d9d9", "#15616d"),
+  main = "Potential Distribution (baseline)"
+)
+
+terra::plot(
+  binary_rast_245,
+  axes = FALSE, box = TRUE,
+  col  = c("#d9d9d9", "#15616d"),
+  main = "Potential Distribution (MPI-ESM1-2-HR 2081-2100 SSP2-4.5)"
+)
+
+dev.off()
+
+par(mfrow = c(1, 1))
+
+# Save future outputs
+write.csv(pred_245_df, "inst/extdata/pred_245_df.csv", row.names = FALSE)
+writeRaster(pred_245_rast, "inst/extdata/pred_245_rast.tif", overwrite = TRUE)
+writeRaster(binary_rast_245, "inst/extdata/binary_rast_245.tif", overwrite = TRUE)
+
+# --------------------------------------------------------------------------- #
+# Future scenario: HadGEM3-GC31-LL SSP2-4.5 (2081-2100)
+# --------------------------------------------------------------------------- #
+
+HadGEM3_2100_SSP245 <- geodata::cmip6_world(
+  model = "HadGEM3-GC31-LL",
+  ssp   = "245",
+  time  = "2081-2100",
+  var   = "bioc",
+  res   = 5,
+  path  = "data-raw/climate"
+)
+
+# If re-loading from disk after download:
+# HadGEM3_2100_SSP245 <- rast("data-raw/climate/climate/wc2.1_5m/wc2.1_5m_bioc_HadGEM3-GC31-LL_ssp245_2081-2100.tif")
+
+bios_hadgem3_245 <- HadGEM3_2100_SSP245[[c(1, 12)]]
+names(bios_hadgem3_245) <- c("bio_1", "bio_12")
+
+# Crop and mask
+bios_hadgem3_245 <- crop(bios_hadgem3_245, pampa, mask = TRUE)
+plot(bios_hadgem3_245)
+writeRaster(bios_hadgem3_245, "inst/extdata/bios_hadgem3_245.tif", overwrite = TRUE)
+
+# Convert raster to data frame (retaining xy coordinates)
+bios_hadgem3_245_df <- as.data.frame(bios_hadgem3_245, xy = TRUE)
+write.csv(bios_hadgem3_245_df, "inst/extdata/bios_hadgem3_245_df.csv", row.names = FALSE)
+
+# Future predictions
+pred_hadgem3_245_df <- predict(ell, newdata = bios_hadgem3_245_df[, ell$var_names])
+
+pred_hadgem3_245_rast <- predict(
+  ell,
+  newdata = bios_hadgem3_245,
+  include_suitability = TRUE,
+  suitability_truncated = TRUE,
+  include_mahalanobis = TRUE,
+  mahalanobis_truncated = TRUE,
+  adjust_truncation_level = 0.99,
+  keep_data = TRUE
+)
+plot(pred_hadgem3_245_rast)
+
+# Jittered copy for E-space plotting to avoid rounding banding
+pred_hadgem3_245_plot <- pred_hadgem3_245_df
+set.seed(42)
+pred_hadgem3_245_plot$bio_1  <- pred_hadgem3_245_plot$bio_1  + runif(nrow(pred_hadgem3_245_plot), -0.05, 0.05)
+pred_hadgem3_245_plot$bio_12 <- pred_hadgem3_245_plot$bio_12 + runif(nrow(pred_hadgem3_245_plot), -0.05, 0.05)
+
+png("data-raw/figures/Suitability_E-space_HadGEM3_SSP245_scenarios.png",
+    units = "in", width = 8, height = 12, res = 600)
+
+par(mfrow = c(2, 1))
+
+plot_ellipsoid(
+  ell,
+  prediction = pred_df,
+  col_layer  = "suitability",
+  col_ell    = "#15616d", lty = 6,
+  pal = hcl.colors(100, palette = "Viridis"),
+  lwd = 3, pch = 16, cex_bg = 1,
+  xlab = "Bio1 (Annual Mean Temperature)",
+  ylab = "Bio12 (Annual Precipitation)",
+  main = "Suitability in E-space (baseline)",
+  fixed_lims = list(xlim = c(14, 25), ylim = c(800, 2300))
+)
+
+plot_ellipsoid(
+  ell,
+  prediction = pred_hadgem3_245_plot,
+  col_layer  = "suitability",
+  col_ell    = "#15616d", lty = 6,
+  lwd = 3, pch = 16, cex_bg = 1,
+  xlab = "Bio1 (Annual Mean Temperature)",
+  ylab = "Bio12 (Annual Precipitation)",
+  main = "Suitability in E-space (HadGEM3 2081-2100 SSP2-4.5)",
+  fixed_lims = list(xlim = c(14, 25), ylim = c(800, 2300))
+)
+
+dev.off()
+
+# Binary suitability (future)
+binary_rast_hadgem3_245 <- (pred_hadgem3_245_rast$suitability_trunc > 0) * 1
+
+png("data-raw/figures/BinSuit_HadGEM3_SSP245_scenarios.png",
+    units = "in", width = 8, height = 12, res = 600)
+
+par(mfrow = c(2, 1))
+
+terra::plot(
+  binary_rast,
+  axes = FALSE, box = TRUE,
+  col  = c("#d9d9d9", "#15616d"),
+  main = "Potential Distribution (baseline)"
+)
+
+terra::plot(
+  binary_rast_hadgem3_245,
+  axes = FALSE, box = TRUE,
+  col  = c("#d9d9d9", "#15616d"),
+  main = "Potential Distribution (HadGEM3 2081-2100 SSP2-4.5)"
+)
+
+dev.off()
+
+par(mfrow = c(1, 1))
+
+# Save future outputs
+write.csv(pred_hadgem3_245_df, "inst/extdata/pred_hadgem3_245_df.csv", row.names = FALSE)
+writeRaster(pred_hadgem3_245_rast, "inst/extdata/pred_hadgem3_245_rast.tif", overwrite = TRUE)
+writeRaster(binary_rast_hadgem3_245, "inst/extdata/binary_rast_hadgem3_245.tif", overwrite = TRUE)
+
+devtools::install()
 
 # --------------------------------------------------------------------------- #
 # Generate virtual occurrence data

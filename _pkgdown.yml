@@ -13,3 +13,5 @@ articles:
       - data_prep
       - univariate_rescue
       - multivariate_rescue
+      - coarser_resolutions
+      - compare_scenarios

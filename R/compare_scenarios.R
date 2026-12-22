@@ -130,11 +130,12 @@ compare_scenarios <- function(post_res,
     graphics::barplot(
       height    = plot_df$perc,
       names.arg = plot_df$scenario,
-      las       = 2,
+      las       = 1,
       col       = "#15616d",
       ylab      = "Rescued trailing-edge area (%)",
       main      = sprintf("Rescued Area by Scenario (%s)", lbl_mode)
     )
+
   }
 
   # 4. Optional File Export

@@ -1,6 +1,6 @@
 # 3. Multivariate evolutionary rescue
 
-## Simulate evolutionary rescue for each trait independently
+## Simulate evolutionary rescue for two or more correlated traits
 
 Run multivariate evolutionary rescue simulations for correlated
 environmentally associated traits
@@ -86,7 +86,7 @@ fit_landscape2D_hm$omega_matrix
 #> bio_12 341.060183 29943.5113
 ```
 
-## Run univariate evolutionary rescue simulations
+## Run multivariate evolutionary rescue simulations
 
 Computes multivariate critical rates of environmental change across two
 or more environmental dimensions. If ranges are specified for any active
@@ -110,12 +110,19 @@ mser_multivar_res <- run_multivar_rescue(
   data_rescue = dr_res,
   var_name    = c("bio_1", "bio_12"),
   landscape   = fit_landscape2D,
-  nsim        = 200,
-  lambda      = c(1, 1.5),
-  FST         = c(0.1, 0.15),
-  k           = c(0.45, 0.55),
-  sd_source   = "binary_T0",
-  seed        = 21
+  nsim        = 200, # number of simulations (considering ranges of parameters)
+  spatial_autocorr = TRUE, # generate parameter values with spatial autocorrelation
+  rho = 0.5, # strength of autocorrelation structure
+  neigh = 10, # number of neighboring cells
+  lambda = c(1, 1.5), # min and max intrinsic growth rates
+  h2 = c(0.2, 0.4), # heritability of the trait (equal for each trait)
+  FST = c(0.1, 0.15), # Fixation index (decreases population tolerances)
+  use_plasticity = TRUE, # run equation considering phenotypic plasticity
+  b = c(0.1, 0.4), # linear reaction norm of phenotypic plasticity 
+  k = c(0.45, 0.55), # cost of plasticity (moderate)
+  g = c(60, 75), # number of generations (about one per year from 2020 to 2081-2100)
+  sd_source  = "binary_T0", # phenotypic SDs are obtained from binary range in baseline
+  seed = 21
 )
 ```
 

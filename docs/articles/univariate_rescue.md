@@ -100,13 +100,19 @@ the union of all suitable cells and reused across every scenario.
 mser_univar_res <- run_univar_rescue(
   data_rescue = dr_res,
   var_name    = c("bio_1", "bio_12"),
-  nsim        = 200,
-  landscape   = fit_landscape,
-  lambda      = c(1, 1.5),
-  FST         = c(0.1, 0.15),
-  k           = c(0.45, 0.55),
-  sd_source   = "binary_T0",
-  seed        = 21
+  nsim        = 200, # number of simulations (considering ranges of parameters)
+  spatial_autocorr = TRUE, # generate parameter values with spatial autocorrelation
+  rho = 0.5, # strength of autocorrelation structure
+  neigh = 10, # number of neighboring cells
+  lambda = c(1, 1.5), # min and max intrinsic growth rates
+  h2 = c(0.2, 0.4), # heritability of the trait (equal for each trait)
+  FST = c(0.1, 0.15), # Fixation index (decreases population tolerances)
+  use_plasticity = TRUE, # run equation considering phenotypic plasticity
+  b = c(0.1, 0.4), # linear reaction norm of phenotypic plasticity 
+  k = c(0.45, 0.55), # cost of plasticity (moderate)
+  g = c(60, 75), # number of generations (about one per year from 2020 to 2081-2100)
+  sd_source  = "binary_T0", # phenotypic SDs are obtained from binary range in baseline
+  seed = 21
 )
 ```
 

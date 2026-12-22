@@ -2,10 +2,12 @@ pandoc: '3.4'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  coarser_resolutions: coarser_resolutions.html
+  compare_scenarios: compare_scenarios.html
   data_prep: data_prep.html
   multivariate_rescue: multivariate_rescue.html
   univariate_rescue: univariate_rescue.html
-last_built: 2026-12-22T01:09Z
+last_built: 2026-12-22T16:16Z
 urls:
   reference: https://pereirafw.github.io/haldaneR/reference
   article: https://pereirafw.github.io/haldaneR/articles

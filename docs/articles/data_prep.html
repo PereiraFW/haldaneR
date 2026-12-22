@@ -36,6 +36,8 @@
 <li><a class="dropdown-item" href="../articles/data_prep.html">1. Data preparation and trailing edge</a></li>
     <li><a class="dropdown-item" href="../articles/univariate_rescue.html">2. Univariate evolutionary rescue</a></li>
     <li><a class="dropdown-item" href="../articles/multivariate_rescue.html">3. Multivariate evolutionary rescue</a></li>
+    <li><a class="dropdown-item" href="../articles/coarser_resolutions.html">4. Coarser resolutions</a></li>
+    <li><a class="dropdown-item" href="../articles/compare_scenarios.html">5. Comparing multiple scenarios</a></li>
   </ul>
 </li>
       </ul>
@@ -75,11 +77,72 @@
     
     
 <div class="section level2">
+<h2 id="example-data-a-virtual-species-from-the-uruguayan-savanna-pampa">Example data: a virtual species from the Uruguayan Savanna
+(Pampa)<a class="anchor" aria-label="anchor" href="#example-data-a-virtual-species-from-the-uruguayan-savanna-pampa"></a>
+</h2>
+<div class="section level3">
+<h3 id="some-context-on-the-virtual-species-and-example-data">Some context on the virtual species and example data<a class="anchor" aria-label="anchor" href="#some-context-on-the-virtual-species-and-example-data"></a>
+</h3>
+<p>Firstly, to define our virtual species, we choose the Uruguayan
+Savanna (or, Pampa) ecoregion as the study region. We assumed the whole
+Uruguayan Savanna as the accessible area (M, sensu (Soberon &amp;
+Peterson, 2005)) of the species, which is the geographic domain that the
+species could access by dispersal over its biogeographic history.</p>
+<p>Subsequently, for simplicity, we selected the annual mean
+precipitation (bio 1) and annual precipitation (bio 12) to represent the
+two most important dimensions of the species’ fundamental niche, linked
+to temperature and precipitation tolerances. These variables were
+obtained from <a href="https://www.worldclim.org/data/bioclim.html" class="external-link">WorldClim v2.1</a>
+for the baseline scenario (1970–2000) at 5 arcminutes (around 8.3 x 8.3
+km at the Equator) spatial resolution. Then, we defined the limits for
+temperature between 16 and 22 ºC, annual precipitation between 1200 and
+1600 mm, and a positive covariance of 30 between the two variables,
+which generated an ellipsoid, consistent with theoretical premises about
+the shape of simple fundamental niches (Soberón &amp; Peterson,
+2020).</p>
+<div class="figure" style="text-align: center">
+<img src="figures/bios_Pampa.png" class="r-plt" alt="Bio 1 and Bio 12 cropped and masked to the Uruguayan Savanna ecoregion (Pampa)" width="100%"><p class="caption">
+Bio 1 and Bio 12 cropped and masked to the Uruguayan Savanna ecoregion
+(Pampa)
+</p>
+</div>
+<div class="figure" style="text-align: center">
+<img src="figures/Lorem_ipsum_niche.png" class="r-plt" alt="Fundamental niche ellipsoid of the virtual species" width="100%"><p class="caption">
+Fundamental niche ellipsoid of the virtual species
+</p>
+</div>
+<p>Continuous values of suitability were obtained based on the
+Mahalanobis distance from the niche centroid in the environmental space
+using the multivariate normal (MVN) kernel. Suitability values were
+transferred to the geographic space in the baseline scenario,
+constrained to the Uruguayan Savanna, and the binary suitable area
+(i.e., potential distribution) was obtained after converting to 1 every
+value above 0. The same was applied for the future scenario, predicting
+suitability values based on the previously defined fundamental niche and
+converting them to binary suitable areas, which is assuming niche
+conservatism. For the future scenario, we choose the SSP5.85 scenario, a
+‘pessimist’ socioeconomic pathway of greenhouse gas emissions, for
+2081–2100 time horizon. We used the MPI-ESM1-2-HR global circulation
+model (GCM), which was selected using <a href="https://gcmeval.met.no/" class="external-link">GCMeval</a> as the one with the best
+performance for the study region. The layers were also obtained from <a href="https://www.worldclim.org/data/bioclim.html" class="external-link">WorldClim v2.1</a> at
+the same 5 arcminutes resolution.</p>
+<div class="figure" style="text-align: center">
+<img src="figures/Suitability_E-space_scenarios.png" class="r-plt" alt="Suitability in environmental space (E) for the virtual species in baseline and future scenarios" width="100%"><p class="caption">
+Suitability in environmental space (E) for the virtual species in
+baseline and future scenarios
+</p>
+</div>
+<p>All the processes related to creating the virtual niche and making
+predictions were conducted using the <a href="https://castanedam.github.io/nicheR/index.html" class="external-link">nicheR package</a>
+(Castaneda-Guzman et al., 2026) in R.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="setup-and-loading-example-data">Setup and loading example data<a class="anchor" aria-label="anchor" href="#setup-and-loading-example-data"></a>
 </h2>
-<p>haldaneR includes a virtual-species dataset for the Pampa/Uruguayan
-savanna ecoregion under baseline and future (MPI-ESM1-2-HR, SSP5-8.5,
-2081–2100) climate conditions in inst/extdata/</p>
+<p>Load the virtual-species dataset for the Pampa/Uruguayan savanna
+ecoregion under baseline and future (MPI-ESM1-2-HR, SSP5-8.5, 2081–2100)
+climate conditions in inst/extdata/</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/PereiraFW/haldaneR" class="external-link">haldaneR</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rspatial.org/" class="external-link">terra</a></span><span class="op">)</span></span>
@@ -197,6 +260,23 @@ contraction (i.e., trailing edge)</p>
 <p>In your own projects, set write_file = TRUE in data_rescue() and
 save_rasters = TRUE in trailing_edge() with your desired output
 directory (e.g., out_dir = “Results/”).</p>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li>Castaneda-Guzman, M., Hughes, C., Paansri, P., &amp; Cobos, M. E.
+(2026). nicheR: Ellipsoid-based virtual niches and visualization (R
+package version 0.1.0). <a href="https://github.com/castanedaM/nicheR" class="external-link uri">https://github.com/castanedaM/nicheR</a>
+</li>
+<li>Soberon, J., &amp; Peterson, A. T. (2005). Interpretation of Models
+of Fundamental Ecological Niches and Species’ Distributional Areas.
+Biodiversity Informatics, 2(0). <a href="https://doi.org/10.17161/bi.v2i0.4" class="external-link uri">https://doi.org/10.17161/bi.v2i0.4</a>
+</li>
+<li>Soberón, J., &amp; Peterson, A. T. (2020). What is the shape of the
+fundamental Grinnellian niche? Theoretical Ecology, 13(1), 105–115. <a href="https://doi.org/10.1007/s12080-019-0432-5" class="external-link uri">https://doi.org/10.1007/s12080-019-0432-5</a>
+</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

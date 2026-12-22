@@ -83,6 +83,12 @@ summ_multivar_rescue <- function(rescue_res, data_rescue, template_rast,
     if (length(parts) > 0L) paste0(" (", paste(parts, collapse = " - "), ")") else ""
   }
 
+  # Set up graphics device reset once before the loop
+  if (plot) {
+    old_par <- graphics::par(no.readonly = TRUE)
+    on.exit(graphics::par(old_par), add = TRUE)
+  }
+
   # 3. Process Each Scenario
   all_out <- vector("list", length(scen_names))
   names(all_out) <- scen_names
@@ -154,9 +160,6 @@ summ_multivar_rescue <- function(rescue_res, data_rescue, template_rast,
     }
 
     if (plot) {
-      old_par <- graphics::par(no.readonly = TRUE)
-      on.exit(graphics::par(old_par), add = TRUE)
-
       graphics::par(mfrow = c(1, 3), mar = c(3, 3, 2.5, 4))
 
       terra::plot(r_total, main = paste0("Rescue Prob. Mean", t_lbl))
@@ -168,7 +171,6 @@ summ_multivar_rescue <- function(rescue_res, data_rescue, template_rast,
       terra::plot(r_bin, main = paste0("Binary Rescue", t_lbl))
       if (!is.null(boundaries)) terra::plot(boundaries, add = TRUE, lwd = 0.4)
     }
-
 
     if (write_files) {
       terra::writeRaster(r_resc,      file.path(sc_dir, sprintf("MSERp_multidim_mean%s.tif", sfx)),    overwrite = TRUE)

@@ -32,7 +32,9 @@ When multiple scenarios are supplied, each scenario name is appended automatical
 
 \item{full_width}{Character string specifying the density threshold:
 `"half-max"` (default; \eqn{0.5 \times \max(f)}) or `"quarter-max"`
-(\eqn{0.25 \times \max(f)}).}
+(\eqn{0.25 \times \max(f)}). `half-max` represent a stronger stabilizing
+selection, while `quarter-max` returns a wider width, moderate stabilizing
+selecetion.}
 
 \item{h_fact}{Numeric multiplier applied to `MASS::bandwidth.nrd()` smoothing
 bandwidths (default: `2`).}

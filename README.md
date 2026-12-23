@@ -27,16 +27,19 @@ Key evolutionary and demographic parameters—including heritability ($h^2$), th
 You can install the development version of `haldaneR` from GitHub with:
 
 ```r
-if (!requireNamespace("devtools", quietly = TRUE)) {
-  install.packages("devtools")
+
+if(!require(remotes)) {
+install.packages("remotes")
 }
-devtools::install_github("PereiraFW/haldaneR")
+
+remotes::install_github("PereiraFW/haldaneR")
+
 ```
 
 To build the worked example vignette during installation:
 
 ```r
-devtools::install_github("PereiraFW/haldaneR", build_vignettes = TRUE)
+remotes::install_github("PereiraFW/haldaneR", build_vignettes = TRUE)
 ```
 
 ## Vignette and documentation

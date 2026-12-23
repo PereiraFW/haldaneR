@@ -44,7 +44,7 @@ dr_res <- data_rescue(
 Compute univariate stabilizing selection widths ($`\omega^2`$)
 independently for bio_1 and bio_12. The fitness landscape is calculated
 based on the full-width at quarter maximum, “quarter-max” (default), a
-weaker stabilizing selection, or on the full-width at half maximum,
+moderate stabilizing selection, or on the full-width at half maximum,
 “half-max”, a stronger stabilizing selection (narrower tolerances).
 
 ``` r

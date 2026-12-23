@@ -45,8 +45,8 @@ variables pooled across suitable areas in `T0` and `T1`, assembling the
 full adaptive landscape covariance matrices (`omega_matrix`).
 
 The fitness landscape is calculated based on the full-width at quarter
-maximum, “quarter-max” (default), a weaker stabilizing selection, or on
-the full-width at half maximum, “half-max”, a stronger stabilizing
+maximum, “quarter-max” (default), a moderate stabilizing selection, or
+on the full-width at half maximum, “half-max”, a stronger stabilizing
 selection (narrower tolerances).
 
 ``` r

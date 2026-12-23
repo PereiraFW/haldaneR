@@ -20,7 +20,9 @@
 #'   When multiple scenarios are supplied, each scenario name is appended automatically.
 #' @param full_width Character string specifying the density threshold:
 #'   `"half-max"` (default; \eqn{0.5 \times \max(f)}) or `"quarter-max"`
-#'   (\eqn{0.25 \times \max(f)}).
+#'   (\eqn{0.25 \times \max(f)}). `half-max` represent a stronger stabilizing
+#'   selection, while `quarter-max` returns a wider width, moderate stabilizing
+#'   selecetion.
 #' @param h_fact Numeric multiplier applied to `MASS::bandwidth.nrd()` smoothing
 #'   bandwidths (default: `2`).
 #' @param grid_n Integer grid resolution per axis for `MASS::kde2d()` (default: `200`).

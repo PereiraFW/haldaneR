@@ -462,7 +462,7 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
         vA  <- vT * h2_i
         Vs  <- w2 + (sdT0^2 - vA)
 
-        hald  <- (delta_trail[[v]] / g_i) / sdT
+        hald  <- abs((delta_trail[[v]] / g_i) / sdT)
         denom <- vA + Vs
 
         HDC <- sqrt(pmax(0, 2 * log(lambda_i * sqrt(w2 / denom))) / denom) * (vA / (1 - b_i)) / sdT

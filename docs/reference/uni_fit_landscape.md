@@ -45,7 +45,9 @@ uni_fit_landscape(
 
   Character string specifying the density threshold: \`"half-max"\`
   (default; \\0.5 \times \max(f)\\) or \`"quarter-max"\` (\\0.25 \times
-  \max(f)\\).
+  \max(f)\\). \`half-max\` represent a stronger stabilizing selection,
+  while \`quarter-max\` returns a wider width, moderate stabilizing
+  selecetion.
 
 - plot:
 

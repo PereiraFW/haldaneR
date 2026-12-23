@@ -31,7 +31,9 @@ scenario name is appended automatically.}
 
 \item{full_width}{Character string specifying the density threshold:
 `"half-max"` (default; \eqn{0.5 \times \max(f)}) or `"quarter-max"`
-(\eqn{0.25 \times \max(f)}).}
+(\eqn{0.25 \times \max(f)}). `half-max` represent a stronger stabilizing
+selection, while `quarter-max` returns a wider width, moderate stabilizing
+selecetion.}
 
 \item{plot}{Logical; if `TRUE` (default), plots histograms with kernel
 density curves and threshold crossings in the active graphics device.}

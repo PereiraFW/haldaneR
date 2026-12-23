@@ -20,7 +20,9 @@
 #'   scenario name is appended automatically.
 #' @param full_width Character string specifying the density threshold:
 #'   `"half-max"` (default; \eqn{0.5 \times \max(f)}) or `"quarter-max"`
-#'   (\eqn{0.25 \times \max(f)}).
+#'   (\eqn{0.25 \times \max(f)}). `half-max` represent a stronger stabilizing
+#'   selection, while `quarter-max` returns a wider width, moderate stabilizing
+#'   selecetion.
 #' @param plot Logical; if `TRUE` (default), plots histograms with kernel
 #'   density curves and threshold crossings in the active graphics device.
 #' @param save_plot Logical; if `TRUE`, saves the multi-panel figure as a

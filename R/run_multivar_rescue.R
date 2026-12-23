@@ -352,6 +352,8 @@ run_multivar_rescue <- function(data_rescue, var_name, landscape,
     det_omega_std_base <- det_omega / prod(sdT0_vec^2)
     Omega_std_0        <- sweep(sweep(omega_mat, 1, sdT0_vec, "/"), 2, sdT0_vec, "/")
 
+    # Keep signed delta_mat so the direction vector c preserves true shift angles
+    # relative to the covariance matrices (R_mat and Omega_std_0)
     delta_mat <- sapply(var_name, function(v) {
       df_sc[[paste0(v, "_T1")]][idx_trailing] - df_sc[[paste0(v, "_T0")]][idx_trailing]
     })
@@ -398,7 +400,7 @@ run_multivar_rescue <- function(data_rescue, var_name, landscape,
 
       sdT_mat      <- outer(sqrt_1_FST, sdT0_vec)
       hald_comp    <- (delta_mat / g_i) / sdT_mat
-      hald_var_sum <- hald_var_sum + hald_comp
+      hald_var_sum <- hald_var_sum + abs(hald_comp)
 
       hald_magn <- sqrt(rowSums(hald_comp^2))
       unit_vec  <- hald_comp / ifelse(hald_magn == 0, 1, hald_magn)

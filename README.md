@@ -3,9 +3,9 @@
 
 # haldaneR <br><span style="font-size: 0.5em; font-weight: normal; color: #555;">An R Package for Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents</span>
 
-Felipe Walter Pereira, Marlon E. Cobos, A. Townsend Peterson, José Alexandre F. Diniz-Filho
-
 <a href="https://pereirafw.github.io/haldaneR/"><img src="man/figures/logo.png" align="right" height="189" alt="haldaneR website" /></a>
+
+Felipe Walter Pereira, Marlon E. Cobos, A. Townsend Peterson, José Alexandre F. Diniz-Filho
 
 * [Overview](#overview)
 * [Installation](#installation)

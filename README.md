@@ -1,7 +1,18 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# haldaneR: An R Package for Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents
+# haldaneR <br><span style="font-size: 0.5em; font-weight: normal; color: #555;">An R Package for Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents</span>
+
+Felipe Walter Pereira, Marlon E. Cobos, A. Townsend Peterson, José Alexandre F. Diniz-Filho
+
+<a href="https://pereirafw.github.io/haldaneR/"><img src="man/figures/logo.png" align="right" height="189" alt="haldaneR website" /></a>
+
+* [Overview](#overview)
+* [Installation](#installation)
+* [Vignette and documentation](#vignette-and-documentation)
+* [Note on AI use](#note-on-ai-use)
+
+
 
 <!-- badges: start -->
 <!-- badges: end -->
@@ -27,16 +38,14 @@ Key evolutionary and demographic parameters—including heritability ($h^2$), th
 You can install the development version of `haldaneR` from GitHub with:
 
 ```r
-
 if(!require(remotes)) {
 install.packages("remotes")
 }
 
 remotes::install_github("PereiraFW/haldaneR")
-
 ```
 
-To build the worked example vignette during installation:
+To build the vignettes during installation:
 
 ```r
 remotes::install_github("PereiraFW/haldaneR", build_vignettes = TRUE)
@@ -48,7 +57,6 @@ For a complete, step-by-step walkthrough of all functionalities, please check th
 
 To open each vignette in your own R session, use:
 ```r
-
 # Data preparation and first steps
 vignette("data_prep", package = "haldaneR")
 
@@ -58,7 +66,11 @@ vignette("univariate_rescue", package = "haldaneR")
 # Run multivariate evolutionary rescue (considering trait correlation)
 vignette("multivariate_rescue", package = "haldaneR")
 
+# Run evolutionary rescue models at coarser resolutions
+vignette("coarser_resolutions", package = "haldaneR")
 
+# Compare different scenarios of climate change
+vignette("compare_scenarios", package = "haldaneR")
 ```
 
 ## Note on AI use

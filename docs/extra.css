@@ -1,0 +1,4 @@
+/* Hide the duplicate logo that pkgdown automatically injects into the home page header */
+.page-header img.logo {
+  display: none;
+}

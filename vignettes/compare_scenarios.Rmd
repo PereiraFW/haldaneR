@@ -2,7 +2,7 @@
 title: "5. Comparing multiple scenarios"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{4. Comparing multiple scenarios}
+  %\VignetteIndexEntry{5. Comparing multiple scenarios}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

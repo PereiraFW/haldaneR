@@ -15,6 +15,7 @@ Felipe Walter Pereira, Marlon E. Cobos, A. Townsend Peterson, José Alexandre F.
 
 
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/PereiraFW/haldaneR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/PereiraFW/haldaneR/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 ## Overview

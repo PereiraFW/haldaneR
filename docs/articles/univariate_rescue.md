@@ -99,6 +99,7 @@ the union of all suitable cells and reused across every scenario.
 
 mser_univar_res <- run_univar_rescue(
   data_rescue = dr_res,
+  landscape = fit_landscape,
   var_name    = c("bio_1", "bio_12"),
   nsim        = 200, # number of simulations (considering ranges of parameters)
   spatial_autocorr = TRUE, # generate parameter values with spatial autocorrelation
@@ -133,16 +134,15 @@ post_res <- summ_univar_rescue(
 )
 ```
 
-![](univariate_rescue_files/figure-html/univar-summ-1.png)![](univariate_rescue_files/figure-html/univar-summ-2.png)![](univariate_rescue_files/figure-html/univar-summ-3.png)
+![](univariate_rescue_files/figure-html/univar-summ-1.png)![](univariate_rescue_files/figure-html/univar-summ-2.png)
 
-``` r
+    #> Full 'b' and 'k' matrices not stored (keep_sims = FALSE); using lambda_max for 'rTrailTotal_lambda'.
 
-post_res$areas
-#>          rescue     area      perc
-#> 1         bio_1 12690.22  8.959575
-#> 2        bio_12 68462.66 48.336157
-#> 3 all_variables 12690.22  8.959575
-```
+    post_res$areas
+    #>          rescue     area      perc
+    #> 1         bio_1 11883.59  8.390079
+    #> 2        bio_12 68240.61 48.179386
+    #> 3 all_variables 11883.59  8.390079
 
 ## Plot evolutionary rescue in environmental and geographic spaces
 

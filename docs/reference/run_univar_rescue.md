@@ -33,6 +33,7 @@ run_univar_rescue(
   k = c(0.4, 0.6),
   g = c(60, 75),
   lambda = c(1.1, 1.3),
+  keep_sims = FALSE,
   verbose = TRUE,
   seed = 21
 )
@@ -134,6 +135,11 @@ run_univar_rescue(
   \`c(1.1, 1.3)\`). Scaled spatially by habitat suitability
   (\`suit_rg\`).
 
+- keep_sims:
+
+  Logical; if \`TRUE\`, attaches full trailing-edge simulation matrices
+  under \`sims\`. Default is \`FALSE\` to keep output objects compact.
+
 - verbose:
 
   Logical; if \`TRUE\` (default), prints progress messages.
@@ -144,9 +150,12 @@ run_univar_rescue(
 
 ## Value
 
-For a single scenario, returns a list with \`summary\`,
-\`spatial_shared\`, and \`spatial_vars\`. For multiple scenarios,
-returns a named \`list\` of such lists—one per scenario.
+For a single scenario, returns a list with \`summary\`, \`cell_stats\`
+(a named list of \`data.frame\`s, one per variable in \`var_name\`),
+\`idx_trailing\`, \`idx_conserv\`, \`n_total\`, \`var_name\`, and (when
+\`keep_sims = TRUE\`) \`sims\` containing \`spatial_shared\` and
+\`spatial_vars\`. For multiple scenarios, returns a named \`list\` of
+such lists—one per scenario.
 
 ## Details
 

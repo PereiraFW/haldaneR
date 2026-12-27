@@ -101,6 +101,7 @@ cells and reused across every scenario.
 
 mser_univar_res <- run_univar_rescue(
   data_rescue = dr_res,
+  landscape = fit_landscape,
   var_name    = c("bio_1", "bio_12"),
   nsim        = 200, # number of simulations (considering ranges of parameters)
   spatial_autocorr = TRUE, # generate parameter values with spatial autocorrelation
@@ -126,7 +127,7 @@ mser_univar_res <- readRDS("data-objects/mser_univar_res.rds")
 ```
 
 ## Summarize simmulation results
-Summarize and map univariate evolutionary rescue outputs
+Summarize and map univariate evolutionary rescue outputs. 
 
 ```{r univar-summ, fig.width = 10, fig.height = 3}
 

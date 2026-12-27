@@ -1,6 +1,6 @@
 Package: haldaneR
 Type: Package
-Title: haldaneR: An R Package for Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents
+Title: Detailed Spatially Explicit Models of Evolutionary Rescue Potential Across Geographic Extents
 Version: 0.1.0
 Authors@R: c(
     person("Felipe Walter", "Pereira", , "felip3walter@gmail.com",
@@ -16,10 +16,9 @@ Authors@R: c(
            role = "aut",
            comment = c(ORCID = "0000-0002-0967-9684"))
   )
-Description: `haldaneR` offers a toolkit for developing spatially explicit, population-level models of rapid evolutionary adaptation under moving-optima scenarios. Starting from ecological niche modeling (ENM) outputs—continuous and binary suitability layers for each species and climate scenario—the workflow focuses on the **trailing edge** of species’ distributions (regions predicted to become unsuitable in the future) to evaluate evolutionary rescue potential.
+Description: Tools for developing spatially explicit, population-level models of rapid evolutionary adaptation under moving-optima scenarios. Starting from ecological niche modeling (ENM) outputs (continuous and binary suitability layers for each species and climate scenario), the workflow focuses on the trailing edge of species' distributions (regions predicted to become unsuitable in the future) to evaluate evolutionary rescue potential.
 License: GPL (>= 3)
 Encoding: UTF-8
-LazyData: true
 Depends: R (>= 3.5.0)
 Imports:
     dbscan,

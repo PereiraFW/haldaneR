@@ -60,12 +60,17 @@
 #'   `list(MPI_2061_2080 = c(40, 50), MPI_2081_2100 = c(60, 75))`).
 #' @param lambda Intrinsic growth rate: numeric scalar or 2-element range
 #'   (default: `c(1.1, 1.3)`). Scaled spatially by habitat suitability (`suit_rg`).
+#' @param keep_sims Logical; if `TRUE`, attaches full trailing-edge simulation
+#'   matrices under `sims`. Default is `FALSE` to keep output objects compact.
 #' @param verbose Logical; if `TRUE` (default), prints progress messages.
 #' @param seed Optional integer seed for reproducibility (default: `21`).
 #'
-#' @returns For a single scenario, returns a list with `summary`, `spatial_shared`,
-#'   and `spatial_vars`. For multiple scenarios, returns a named `list` of such
-#'   lists—one per scenario.
+#' @returns For a single scenario, returns a list with `summary`, `cell_stats`
+#'   (a named list of `data.frame`s, one per variable in `var_name`),
+#'   `idx_trailing`, `idx_conserv`, `n_total`, `var_name`, and (when
+#'   `keep_sims = TRUE`) `sims` containing `spatial_shared` and `spatial_vars`.
+#'   For multiple scenarios, returns a named `list` of such lists—one per
+#'   scenario.
 #'
 #' @export
 run_univar_rescue <- function(data_rescue, var_name, landscape,
@@ -81,6 +86,7 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
                               k = c(0.4, 0.6),
                               g = c(60, 75),
                               lambda = c(1.1, 1.3),
+                              keep_sims = FALSE,
                               verbose = TRUE,
                               seed = 21) {
 
@@ -142,7 +148,7 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
     (sd_source == "binary_T0")
 
   if (all_params_fixed && nsim != 1L) {
-    message("All active parameters are fixed scalars (and sd_source = 'binary_T0'); setting nsim = 1.")
+    if (verbose) message("All active parameters are fixed scalars (and sd_source = 'binary_T0'); setting nsim = 1.")
     nsim <- 1L
   }
 
@@ -251,7 +257,9 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
 
         B_all <- do.call(cbind, solve_blocks)
         Z_all <- as.matrix(Matrix::solve(A, B_all))
-        keys  <- names(solve_blocks)
+        rm(B_all, W, A)
+
+        keys <- names(solve_blocks)
         for (idx in seq_along(keys)) {
           ky      <- keys[idx]
           c_start <- (idx - 1L) * nsim + 1L
@@ -260,6 +268,7 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
           solved_fields[[ky]] <- rescale_cols(Z_all[, c_start:c_end, drop = FALSE],
                                               rng[1L], rng[2L])
         }
+        rm(Z_all)
       } else {
         if (verbose) {
           message("Skipping spatial autocorrelation; sampling parameter values independently across cells.")
@@ -282,11 +291,15 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
   k_field   <- get_field_mat("k",   k_rng)
 
   g_fields <- if (g_spec$shared) {
-    m <- round(get_field_mat("g_shared", g_spec$ranges))
+    m <- matrix(as.integer(round(get_field_mat("g_shared", g_spec$ranges))),
+                nrow = field_size, ncol = nsim)
     stats::setNames(replicate(length(scen_names), m, simplify = FALSE), scen_names)
   } else {
     stats::setNames(
-      lapply(scen_names, function(sc) round(get_field_mat(paste0("g_", sc), g_spec$ranges[[sc]]))),
+      lapply(scen_names, function(sc) {
+        matrix(as.integer(round(get_field_mat(paste0("g_", sc), g_spec$ranges[[sc]]))),
+               nrow = field_size, ncol = nsim)
+      }),
       scen_names
     )
   }
@@ -306,7 +319,7 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
   names(all_results) <- scen_names
 
   for (sc in scen_names) {
-    if (is_multi) message(sprintf("Running scenario: %s", sc))
+    if (is_multi && verbose) message(sprintf("Running scenario: %s", sc))
 
     df_sc   <- dr_list[[sc]]
     land_sc <- land_list[[sc]]
@@ -322,6 +335,7 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
     rg_total <- as.integer((rg_T0 + rg_T1) >= 1L)
 
     idx_trailing <- which(trailing == 1L)
+    idx_conserv  <- which(conserv == 1L)
     trail_size   <- length(idx_trailing)
     if (trail_size == 0L) {
       stop(sprintf("No trailing-edge cells found in scenario '%s'.", sc))
@@ -388,38 +402,32 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
     names(delta_trail) <- var_name
     omega2_vec <- vapply(var_name, function(v) land_sc[[v]]$w2, numeric(1))
 
-    geo_shared <- list(
-      h2  = if (h2_spec$shared) matrix(0, n_total, nsim) else NULL,
-      FST = matrix(0, n_total, nsim),
-      b   = matrix(0, n_total, nsim),
-      k   = matrix(0, n_total, nsim),
-      g   = matrix(0, n_total, nsim)
+    # Allocate trailing-edge simulation matrices (compact vs. full)
+    geo_vars_trail <- stats::setNames(
+      lapply(var_name, function(v) {
+        list(
+          adap = matrix(0L, nrow = trail_size, ncol = nsim),
+          hald = matrix(0,  nrow = trail_size, ncol = nsim),
+          HDC  = matrix(0,  nrow = trail_size, ncol = nsim),
+          h2   = if (keep_sims) matrix(0, nrow = trail_size, ncol = nsim) else NULL,
+          sdT  = if (keep_sims) matrix(0, nrow = trail_size, ncol = nsim) else NULL
+        )
+      }),
+      var_name
     )
 
-    geo_vars <- lapply(var_name, function(v) {
-      adap_mat <- matrix(0, n_total, nsim)
-      adap_mat[conserv == 1L, ] <- 1
-      list(
-        adap   = adap_mat,
-        hald   = matrix(0, n_total, nsim),
-        h2     = matrix(0, n_total, nsim),
-        sdT    = matrix(0, n_total, nsim),
-        HDC    = matrix(0, n_total, nsim),
-        omega2 = matrix(0, n_total, nsim)
-      )
-    })
-    names(geo_vars) <- var_name
+    summary_vars <- stats::setNames(
+      lapply(var_name, function(v) {
+        m <- matrix(0, nsim, 6)
+        colnames(m) <- c("n_trailing", "n_conserv", "mean_hald_trail",
+                         "prop_total_rescued", "prop_trail_rescued", "prop_T1_rescued")
+        m
+      }),
+      var_name
+    )
 
-    summary_vars <- lapply(var_name, function(v) {
-      m <- matrix(0, nsim, 6)
-      colnames(m) <- c("n_trailing", "n_conserv", "mean_hald_trail",
-                       "prop_total_rescued", "prop_trail_rescued", "prop_T1_rescued")
-      m
-    })
-    names(summary_vars) <- var_name
-
-    sum_trailing <- sum(trailing)
-    sum_conserv  <- sum(conserv)
+    sum_trailing <- length(idx_trailing)
+    sum_conserv  <- length(idx_conserv)
     sum_rg_total <- sum(rg_total)
     sum_rg_T1    <- sum(rg_T1)
 
@@ -443,14 +451,6 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
       } else {
         lambda_i <- lambda_max
       }
-
-      if (h2_spec$shared) {
-        geo_shared$h2[idx_trailing, i] <- h2_trail[[1L]][, i]
-      }
-      geo_shared$FST[idx_trailing, i] <- FST_i
-      geo_shared$b[idx_trailing, i]   <- b_i
-      geo_shared$k[idx_trailing, i]   <- k_i
-      geo_shared$g[idx_trailing, i]   <- g_i
 
       for (v in var_name) {
         h2_i <- h2_trail[[v]][, i]
@@ -480,22 +480,70 @@ run_univar_rescue <- function(data_rescue, var_name, landscape,
           sum_conserv / sum_rg_T1
         )
 
-        geo_vars[[v]]$adap[idx_trailing, i]   <- adap
-        geo_vars[[v]]$hald[idx_trailing, i]   <- hald
-        geo_vars[[v]]$h2[idx_trailing, i]     <- h2_i
-        geo_vars[[v]]$sdT[idx_trailing, i]    <- sdT
-        geo_vars[[v]]$HDC[idx_trailing, i]    <- HDC
-        geo_vars[[v]]$omega2[idx_trailing, i] <- w2
+        geo_vars_trail[[v]]$adap[, i] <- adap
+        geo_vars_trail[[v]]$hald[, i] <- hald
+        geo_vars_trail[[v]]$HDC[, i]  <- HDC
+        if (keep_sims) {
+          geo_vars_trail[[v]]$h2[, i]  <- h2_i
+          geo_vars_trail[[v]]$sdT[, i] <- sdT
+        }
       }
     }
 
     if (nsim > 1L) close(pb)
 
-    all_results[[sc]] <- list(
-      summary        = summary_vars,
-      spatial_shared = geo_shared,
-      spatial_vars   = geo_vars
+    cell_stats <- stats::setNames(
+      lapply(var_name, function(v) {
+        gv <- geo_vars_trail[[v]]
+        data.frame(
+          row_id    = idx_trailing,
+          adap_mean = rowMeans(gv$adap, na.rm = TRUE),
+          adap_sd   = apply(gv$adap, 1, stats::sd, na.rm = TRUE),
+          hald_mean = rowMeans(gv$hald, na.rm = TRUE),
+          hald_sd   = apply(gv$hald, 1, stats::sd, na.rm = TRUE),
+          HDC_mean  = rowMeans(gv$HDC, na.rm = TRUE),
+          HDC_sd    = apply(gv$HDC, 1, stats::sd, na.rm = TRUE)
+        )
+      }),
+      var_name
     )
+
+    out <- list(
+      summary      = summary_vars,
+      cell_stats   = cell_stats,
+      idx_trailing = idx_trailing,
+      idx_conserv  = idx_conserv,
+      n_total      = n_total,
+      var_name     = var_name
+    )
+
+    if (keep_sims) {
+      out$sims <- list(
+        spatial_shared = list(
+          h2  = if (h2_spec$shared) h2_trail[[1L]] else NULL,
+          FST = FST_trail,
+          b   = b_trail,
+          k   = k_trail,
+          g   = g_trail
+        ),
+        spatial_vars = stats::setNames(
+          lapply(var_name, function(v) {
+            gv <- geo_vars_trail[[v]]
+            list(
+              adap   = gv$adap,
+              hald   = gv$hald,
+              h2     = gv$h2,
+              sdT    = gv$sdT,
+              HDC    = gv$HDC,
+              omega2 = omega2_vec[[v]]
+            )
+          }),
+          var_name
+        )
+      )
+    }
+
+    all_results[[sc]] <- out
   }
 
   if (is_multi) return(all_results) else return(all_results[[1L]])

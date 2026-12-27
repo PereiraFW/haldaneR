@@ -18,3 +18,5 @@
 ^02_run_example_local\.R$
 ^data-raw/climate$
 ^data-raw/WWF_ecor$
+^cran-comments\.md$
+^CRAN-SUBMISSION$

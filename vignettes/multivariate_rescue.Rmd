@@ -35,7 +35,7 @@ pred_585_rast   <- terra::rast(file.path(ext_dir, "pred_585_rast.tif"))
 binary_rast     <- terra::rast(file.path(ext_dir, "binary_rast.tif"))
 binary_rast_585 <- terra::rast(file.path(ext_dir, "binary_rast_585.tif"))
 pampa           <- terra::vect(file.path(ext_dir, "pampa.gpkg"))
-occ             <- utils::read.csv(file.path(ext_dir, "occ.csv"))
+occ             <- readRDS(file.path(ext_dir, "occ.rds"))
 ell             <- readRDS(file.path(ext_dir, "ell_niche.rds"))
 
 dr_res <- data_rescue(

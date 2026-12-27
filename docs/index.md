@@ -23,8 +23,8 @@ unfavorable environmental conditions.
 `haldaneR` offers a toolkit for developing spatially explicit,
 population-level models of rapid evolutionary adaptation under
 moving-optima scenarios. Starting from ecological niche modeling (ENM)
-outputs—continuous and binary suitability layers for each species and
-climate scenario—the workflow focuses on the **trailing edge** of
+outputs (i.e., continuous and binary suitability layers for each species
+and climate scenario) the workflow focuses on the **trailing edge** of
 species’ distributions (regions predicted to become unsuitable in the
 future) to evaluate evolutionary rescue potential.
 
@@ -58,10 +58,10 @@ Specifically, the package provides functions to:
   [`plot_multivar_rescue()`](https://pereirafw.github.io/haldaneR/reference/plot_multivar_rescue.md),
   [`compare_scenarios()`](https://pereirafw.github.io/haldaneR/reference/compare_scenarios.md)).
 
-Key evolutionary and demographic parameters—including heritability
+Key evolutionary and demographic parameters (e.g., heritability
 ($`h^2`$), the adaptive landscape ($`\omega^2`$ / $`\mathbf{\Omega}`$),
 $`F_{ST}`$, population growth rate ($`\lambda`$), and phenotypic
-plasticity—are user-defined and should be chosen cautiously based on
+plasticity) are user-defined and should be chosen cautiously based on
 available knowledge for the focal taxon and system.
 
 ## Installation

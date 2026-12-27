@@ -84,11 +84,12 @@
 <li><a href="#vignette-and-documentation">Vignette and documentation</a></li>
 <li><a href="#note-on-ai-use">Note on AI use</a></li>
 </ul>
-<!-- badges: start --><!-- badges: end --><div class="section level2">
+<!-- badges: start -->
+<div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
 <p><code>haldaneR</code> is named in honor of J. B. S. Haldane (1892–1964), a remarkable British geneticist with a lasting legacy in evolutionary biology who is credited as a co-founder of population genetics. <strong>Haldanes (<em>H</em>)</strong> is also the unit used to express the rates of evolutionary change required for a population to persist under new, unfavorable environmental conditions.</p>
-<p><code>haldaneR</code> offers a toolkit for developing spatially explicit, population-level models of rapid evolutionary adaptation under moving-optima scenarios. Starting from ecological niche modeling (ENM) outputs—continuous and binary suitability layers for each species and climate scenario—the workflow focuses on the <strong>trailing edge</strong> of species’ distributions (regions predicted to become unsuitable in the future) to evaluate evolutionary rescue potential.</p>
+<p><code>haldaneR</code> offers a toolkit for developing spatially explicit, population-level models of rapid evolutionary adaptation under moving-optima scenarios. Starting from ecological niche modeling (ENM) outputs (i.e., continuous and binary suitability layers for each species and climate scenario) the workflow focuses on the <strong>trailing edge</strong> of species’ distributions (regions predicted to become unsuitable in the future) to evaluate evolutionary rescue potential.</p>
 <p>Specifically, the package provides functions to:</p>
 <ul>
 <li>Validate, aggregate, and convert present (<code>T0</code>) and future (<code>T1</code>) environmental variables, continuous suitability and binary suitability rasters, and optional species occurrence records into standardized <code>data.frame</code> object(s) (<code><a href="reference/data_rescue.html">data_rescue()</a></code>);</li>
@@ -97,7 +98,7 @@
 <li>Run spatially explicit evolutionary rescue simulations calculating required rates (<em>H</em>), maximum sustainable evolutionary rates (MSER), and rescue potential (<code>MSER &gt; H</code>) under both independent-trait (univariate) and correlated-trait (multivariate) frameworks (<code><a href="reference/run_univar_rescue.html">run_univar_rescue()</a></code>, <code><a href="reference/run_multivar_rescue.html">run_multivar_rescue()</a></code>);</li>
 <li>Summarize, map, and compare results across multiple climate scenarios (<code><a href="reference/summ_univar_rescue.html">summ_univar_rescue()</a></code>, <code><a href="reference/summ_multivar_rescue.html">summ_multivar_rescue()</a></code>, <code><a href="reference/plot_univar_rescue.html">plot_univar_rescue()</a></code>, <code><a href="reference/plot_multivar_rescue.html">plot_multivar_rescue()</a></code>, <code><a href="reference/compare_scenarios.html">compare_scenarios()</a></code>).</li>
 </ul>
-<p>Key evolutionary and demographic parameters—including heritability (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>), the adaptive landscape (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ω</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\omega^2</annotation></semantics></math> / <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛀</mi><annotation encoding="application/x-tex">\mathbf{\Omega}</annotation></semantics></math>), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>S</mi><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">F_{ST}</annotation></semantics></math>, population growth rate (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>), and phenotypic plasticity—are user-defined and should be chosen cautiously based on available knowledge for the focal taxon and system.</p>
+<p>Key evolutionary and demographic parameters (e.g., heritability (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>), the adaptive landscape (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ω</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\omega^2</annotation></semantics></math> / <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝛀</mi><annotation encoding="application/x-tex">\mathbf{\Omega}</annotation></semantics></math>), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>S</mi><mi>T</mi></mrow></msub><annotation encoding="application/x-tex">F_{ST}</annotation></semantics></math>, population growth rate (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>), and phenotypic plasticity) are user-defined and should be chosen cautiously based on available knowledge for the focal taxon and system.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -173,7 +174,13 @@
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/PereiraFW/haldaneR/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/PereiraFW/haldaneR/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://www.gnu.org/licenses/gpl-3.0" class="external-link"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL (&gt;= 3)"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>
